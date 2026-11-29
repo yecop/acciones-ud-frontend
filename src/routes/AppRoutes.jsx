@@ -11,6 +11,13 @@ import PortafolioView from "../pages/PortafolioView.jsx";
 import FondosPage from "../pages/FondosPage.jsx";
 import AccionesPage from "../pages/AccionesPage.jsx";
 import OrdenDetallePage from "../pages/OrdenDetallePage.jsx";
+import ClienteDetallePage from "../pages/ClienteDetallePage.jsx";
+import ClientesPage from "../pages/ClientesPage.jsx";
+import EstrategiasPage from "../pages/EstrategiasPage.jsx";
+import MiComisionistaPage from "../pages/MiComisionistaPage.jsx";
+import NuevaPropuestaPage from "../pages/NuevaPropuestaPage.jsx";
+import PropuestaDetallePage from "../pages/PropuestaDetallePage.jsx";
+import PropuestasPage from "../pages/PropuestasPage.jsx";
 import NotificacionesPage from "../pages/NotificacionesPage.jsx";
 import OrdenesPage from "../pages/OrdenesPage.jsx";
 import HistorialOrdenesPage from "../pages/HistorialOrdenesPage.jsx";
@@ -80,6 +87,10 @@ const PANTALLAS = {
   acciones: <AccionesPage />,
   operar: <OrdenesPage />,
   historial: <HistorialOrdenesPage />,
+  "mi-comisionista": <MiComisionistaPage />,
+  comisionista: <ClientesPage />,
+  estrategias: <EstrategiasPage />,
+  propuestas: <PropuestasPage />,
   premium: <PremiumPage />,
 };
 
@@ -133,6 +144,13 @@ export default function AppRoutes() {
             <Route element={<ProtectedRoute roles={[ROLES.INV]} />}>
               <Route path="/historial/:id" element={<OrdenDetallePage />} />
               <Route path={RUTAS.fondos} element={<FondosPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={[ROLES.COM]} />}>
+              <Route path="/comisionista/clientes/:id" element={<ClienteDetallePage />} />
+              <Route path="/propuestas/nueva" element={<NuevaPropuestaPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={[ROLES.INV, ROLES.COM]} />}>
+              <Route path="/propuestas/:id" element={<PropuestaDetallePage />} />
             </Route>
           </Route>
         </Route>
