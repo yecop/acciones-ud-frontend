@@ -28,7 +28,8 @@ test.describe("centro de notificaciones", () => {
   test("desde una notificación de orden se llega al detalle", async ({ page }) => {
     await iniciarSesion(page, "laura@correo.com");
     await page.getByRole("button", { name: /^notificaciones/i }).click();
-    await page.getByLabel("Tipo").selectOption("ORDEN_CANCELADA");
+    await expect(page.getByRole("heading", { name: "Notificaciones" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Tipo", exact: true }).selectOption("ORDEN_CANCELADA");
     await expect(
       page.getByRole("list", { name: /lista de notificaciones/i }).getByRole("listitem")
     ).toHaveCount(1);
