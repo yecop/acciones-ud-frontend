@@ -18,6 +18,7 @@ import MiComisionistaPage from "../pages/MiComisionistaPage.jsx";
 import NuevaPropuestaPage from "../pages/NuevaPropuestaPage.jsx";
 import PropuestaDetallePage from "../pages/PropuestaDetallePage.jsx";
 import PropuestasPage from "../pages/PropuestasPage.jsx";
+import NotificacionesPage from "../pages/NotificacionesPage.jsx";
 import OrdenesPage from "../pages/OrdenesPage.jsx";
 import HistorialOrdenesPage from "../pages/HistorialOrdenesPage.jsx";
 import PremiumPage from "../pages/PremiumPage.jsx";
@@ -25,6 +26,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { ETIQUETA_ROL, ROLES } from "../auth/roles.js";
 import { dashboardData } from "../data/dashboardData.js";
 import { construirDatosPanel } from "../pages/panelDatos.js";
+import { NotificacionesProvider } from "../notificaciones/NotificacionesContext.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import { RUTA_INICIAL_POR_ROL, RUTAS, RUTAS_PROTEGIDAS } from "./routesConfig.js";
 
@@ -51,7 +53,7 @@ function RutaPanel() {
   const navigate = useNavigate();
   const resumen = useOutletContext();
 
-  const datos = useMemo(
+  const datosBase = useMemo(
     () =>
       construirDatosPanel({
         base: dashboardData,
@@ -66,7 +68,7 @@ function RutaPanel() {
 
   return (
     <DashboardPage
-      data={datos}
+      data={datosBase}
       carga={{ cargando: resumen.cargando, error: resumen.error, onReintentar: resumen.refrescar }}
       onNewOrder={() => navigate("/operar")}
       onTrade={(ticker) =>
@@ -105,61 +107,66 @@ function PaginaPendiente({ ruta }) {
 /** Todas las rutas de la aplicación. Se monta dentro de un Router y de <AuthProvider>. */
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<Inicio />} />
+    <NotificacionesProvider>
+      <Routes>
+        <Route path="/" element={<Inicio />} />
 
-      {/* Públicas */}
-      <Route path={RUTAS.ingreso} element={<LoginPage />} />
-      <Route path={RUTAS.verificacion} element={<MfaPage />} />
-      <Route path={RUTAS.registro} element={<RegistrationPage />} />
-      <Route
-        path={RUTAS.sinAcceso}
-        element={
-          <StatusPage
-            etiqueta="403"
-            titulo="No tienes acceso a esta sección"
-            mensaje="Tu rol no permite ver esta pantalla. Si crees que es un error, contacta a soporte."
-            accion={{ to: "/", label: "Volver al inicio" }}
-          />
-        }
-      />
+        {/* Públicas */}
+        <Route path={RUTAS.ingreso} element={<LoginPage />} />
+        <Route path={RUTAS.verificacion} element={<MfaPage />} />
+        <Route path={RUTAS.registro} element={<RegistrationPage />} />
+        <Route
+          path={RUTAS.sinAcceso}
+          element={
+            <StatusPage
+              etiqueta="403"
+              titulo="No tienes acceso a esta sección"
+              mensaje="Tu rol no permite ver esta pantalla. Si crees que es un error, contacta a soporte."
+              accion={{ to: "/", label: "Volver al inicio" }}
+            />
+          }
+        />
 
-      {/* Rutas protegidas dentro de la misma cabecera */}
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
-          {RUTAS_PROTEGIDAS.map((ruta) => (
-            <Route key={ruta.id} element={<ProtectedRoute roles={ruta.roles} />}>
-              <Route
-                path={ruta.path}
-                element={PANTALLAS[ruta.id] ?? <PaginaPendiente ruta={ruta} />}
-              />
+        {/* Rutas protegidas dentro de la misma cabecera */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppShell />}>
+            {RUTAS_PROTEGIDAS.map((ruta) => (
+              <Route key={ruta.id} element={<ProtectedRoute roles={ruta.roles} />}>
+                <Route
+                  path={ruta.path}
+                  element={PANTALLAS[ruta.id] ?? <PaginaPendiente ruta={ruta} />}
+                />
+              </Route>
+            ))}
+            <Route element={<ProtectedRoute roles={[ROLES.INV, ROLES.COM]} />}>
+              <Route path="/notificaciones" element={<NotificacionesPage />} />
             </Route>
-          ))}
-          <Route element={<ProtectedRoute roles={[ROLES.COM]} />}>
-            <Route path="/comisionista/clientes/:id" element={<ClienteDetallePage />} />
-            <Route path="/propuestas/nueva" element={<NuevaPropuestaPage />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={[ROLES.INV, ROLES.COM]} />}>
-            <Route path="/propuestas/:id" element={<PropuestaDetallePage />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={[ROLES.INV]} />}>
-            <Route path="/historial/:id" element={<OrdenDetallePage />} />
-            <Route path={RUTAS.fondos} element={<FondosPage />} />
+            <Route element={<ProtectedRoute roles={[ROLES.INV]} />}>
+              <Route path="/historial/:id" element={<OrdenDetallePage />} />
+              <Route path={RUTAS.fondos} element={<FondosPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={[ROLES.COM]} />}>
+              <Route path="/comisionista/clientes/:id" element={<ClienteDetallePage />} />
+              <Route path="/propuestas/nueva" element={<NuevaPropuestaPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={[ROLES.INV, ROLES.COM]} />}>
+              <Route path="/propuestas/:id" element={<PropuestaDetallePage />} />
+            </Route>
           </Route>
         </Route>
-      </Route>
 
-      <Route
-        path="*"
-        element={
-          <StatusPage
-            etiqueta="404"
-            titulo="Página no encontrada"
-            mensaje="La dirección no existe o fue movida."
-            accion={{ to: "/", label: "Volver al inicio" }}
-          />
-        }
-      />
-    </Routes>
+        <Route
+          path="*"
+          element={
+            <StatusPage
+              etiqueta="404"
+              titulo="Página no encontrada"
+              mensaje="La dirección no existe o fue movida."
+              accion={{ to: "/", label: "Volver al inicio" }}
+            />
+          }
+        />
+      </Routes>
+    </NotificacionesProvider>
   );
 }

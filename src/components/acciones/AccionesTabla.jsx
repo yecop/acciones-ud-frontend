@@ -45,9 +45,9 @@ export default function AccionesTabla({ acciones, seleccionada, onSeleccionar, a
                     className={styles.fila}
                     onClick={() => onSeleccionar(a)}
                     aria-pressed={activa}
-                    aria-label={`Ver cotización de ${a.ticker}`}
+                    aria-label={`Ver cotización de ${a.ticker} ${a.nombre}`}
                   >
-                    <span className={styles.ticker}>{a.ticker}</span>
+                    <span className={styles.ticker}>{a.ticker}</span>{" "}
                     <span className={styles.nombre}>{a.nombre}</span>
                   </button>
                 </td>
