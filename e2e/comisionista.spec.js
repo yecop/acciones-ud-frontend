@@ -1,15 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { iniciarSesion } from "./ayudas.js";
+import { iniciarSesion, irASeccion } from "./ayudas.js";
 
 const VALENTINA = "5d2e7a10-3c41-4b8e-9a52-0a1b2c3d4e08";
 
 test.describe("comisionista y propuestas", () => {
   test("el inversionista elige comisionista y revisa su relación", async ({ page }) => {
     await iniciarSesion(page, "laura@correo.com");
-    await page
-      .getByRole("button", { name: /^propuestas$/i })
-      .first()
-      .click();
+    await irASeccion(page, "Propuestas");
     await page.getByRole("link", { name: "Mi comisionista" }).click();
     await expect(page.getByRole("heading", { name: "Mi comisionista" })).toBeVisible();
 
@@ -22,10 +19,7 @@ test.describe("comisionista y propuestas", () => {
   test("el cliente aprueba una propuesta y el comisionista la firma", async ({ page }) => {
     // Cliente: aprueba con confirmación.
     await iniciarSesion(page, "mateo@correo.com");
-    await page
-      .getByRole("button", { name: /^propuestas$/i })
-      .first()
-      .click();
+    await irASeccion(page, "Propuestas");
     await page.getByRole("link", { name: /ver propuesta: ampliar posición en nvidia/i }).click();
     await page.getByRole("button", { name: "Aprobar propuesta" }).click();
     await expect(page.getByRole("alertdialog", { name: "Confirmar aprobación" })).toBeVisible();
@@ -36,10 +30,7 @@ test.describe("comisionista y propuestas", () => {
 
     // Comisionista: firma con confirmación y se actualiza el estado.
     await iniciarSesion(page, "carlos@correo.com");
-    await page
-      .getByRole("button", { name: /^propuestas$/i })
-      .first()
-      .click();
+    await irASeccion(page, "Propuestas");
     await page.getByRole("link", { name: /ver propuesta: ampliar posición en nvidia/i }).click();
     await expect(
       page.getByRole("button", { name: /aprobar propuesta|rechazar propuesta/i })
@@ -51,10 +42,7 @@ test.describe("comisionista y propuestas", () => {
 
   test("el comisionista crea una propuesta para su cliente", async ({ page }) => {
     await iniciarSesion(page, "carlos@correo.com");
-    await page
-      .getByRole("button", { name: /^mis clientes$/i })
-      .first()
-      .click();
+    await irASeccion(page, "Mis clientes");
     await page.getByRole("link", { name: "Ver cliente Mateo" }).click();
     await expect(page.getByRole("heading", { name: "Mateo" })).toBeVisible();
     await page.getByRole("link", { name: /nueva propuesta para mateo/i }).click();
