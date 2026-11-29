@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { iniciarSesion } from "./ayudas.js";
+import { iniciarSesion, irASeccion } from "./ayudas.js";
 
 test.describe("centro de notificaciones", () => {
   test("la campana cuenta las sin leer, abre el centro y se actualiza al marcar", async ({
@@ -21,10 +21,7 @@ test.describe("centro de notificaciones", () => {
   test("una notificación nueva del mercado llega a la campana", async ({ page }) => {
     await iniciarSesion(page, "laura@correo.com");
     await page.evaluate(() => window.__mock.notificaciones.mercado("NASDAQ", true));
-    await page
-      .getByRole("button", { name: /^operar$/i })
-      .first()
-      .click();
+    await irASeccion(page, "Operar");
     await expect(page.getByRole("button", { name: "Notificaciones, 3 sin leer" })).toBeVisible();
   });
 
