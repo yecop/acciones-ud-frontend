@@ -26,15 +26,17 @@
  *    #0A192F · #10B981 · #1E293B · #F8FAFC
  * ============================================================ */
 :root {
-  --color-brand: #10b981;
-  --color-brand-strong: #0e9f70;
+  /* Verde de marca #10B981 solo para decoración y gráficos (--color-brand-accent).
+   * Para texto, bordes y botones con texto blanco se usa #047857 (5,5:1 sobre blanco, WCAG AA). */
+  --color-brand: #047857;
+  --color-brand-strong: #065f46;
   --color-brand-accent: #10b981;
   --color-brand-hero: #0f1512;
   --color-brand-hero-deep: #17211c;
   --color-on-brand-muted: #cdeee0;
 
-  --color-positive: #10b981;
-  --color-negative: #e5484d;
+  --color-positive: #047857;
+  --color-negative: #c2262b;
   --color-chip-soft: #e7f7f0;
 
   --color-text: #0f1512;
