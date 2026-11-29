@@ -10,9 +10,11 @@ import Logo from "../marca/Logo.jsx";
  * @param {Array<{id:string,label:string,active?:boolean}>} props.items
  * @param {object} props.user   { name, initials, role, notifications }
  * @param {function} [props.onNavigate] Recibe el id del item.
+ * @param {function} [props.onNotifications] Abre el centro de notificaciones (campana).
  * @param {function} [props.onLogout]   Si se pasa, muestra el botón "Salir".
  */
-export default function TopNav({ items = [], user = {}, onNavigate, onLogout }) {
+export default function TopNav({ items = [], user = {}, onNavigate, onLogout, onNotifications }) {
+  const sinLeer = user.notifications ?? 0;
   const [abierto, setAbierto] = useState(false);
   const menuId = useId();
   const control = useRef(null);
@@ -76,9 +78,14 @@ export default function TopNav({ items = [], user = {}, onNavigate, onLogout }) 
       </ul>
 
       <div className={styles.right}>
-        <button type="button" className={styles.bell} aria-label="Notificaciones">
+        <button
+          type="button"
+          className={styles.bell}
+          aria-label={sinLeer > 0 ? `Notificaciones, ${sinLeer} sin leer` : "Notificaciones"}
+          onClick={onNotifications}
+        >
           <BellIcon />
-          {user.notifications > 0 && <span className={styles.badge}>{user.notifications}</span>}
+          {sinLeer > 0 && <span className={styles.badge}>{sinLeer > 99 ? "99+" : sinLeer}</span>}
         </button>
         <div className={styles.user}>
           <span className={styles.avatar}>{user.initials}</span>

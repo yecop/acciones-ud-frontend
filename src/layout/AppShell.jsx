@@ -3,6 +3,7 @@ import TopNav from "../components/dashboard/TopNav.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { ETIQUETA_ROL, ROLES } from "../auth/roles.js";
 import { useResumenPanel } from "../hooks/useResumenPanel.js";
+import { useNoLeidas } from "../notificaciones/NotificacionesContext.jsx";
 import { menuDelRol, RUTAS, rutaDeNavegacion } from "../routes/routesConfig.js";
 import styles from "./AppShell.module.css";
 
@@ -25,6 +26,7 @@ export default function AppShell() {
   const { usuario, rol, cerrarSesion } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { noLeidas } = useNoLeidas();
   const esPanel = pathname.replace(/\/+$/, "") === "/panel";
   const resumen = useResumenPanel({ activo: esPanel && rol === ROLES.INV });
 
@@ -43,9 +45,10 @@ export default function AppShell() {
           name: usuario?.nombre,
           initials: iniciales(usuario?.nombre),
           role: ETIQUETA_ROL[rol],
-          notifications: resumen.dashboard?.alertas?.length ?? 0,
+          notifications: noLeidas,
         }}
         onNavigate={(id) => navigate(rutaDeNavegacion(id))}
+        onNotifications={() => navigate("/notificaciones")}
         onLogout={salir}
       />
       <main className={esPanel ? undefined : styles.main}>
