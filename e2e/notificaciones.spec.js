@@ -21,6 +21,9 @@ test.describe("centro de notificaciones", () => {
   test("una notificación nueva del mercado llega a la campana", async ({ page }) => {
     await iniciarSesion(page, "laura@correo.com");
     await page.evaluate(() => window.__mock.notificaciones.mercado("NASDAQ", true));
+    // La campana se refresca al volver a ver la pestaña: así la prueba no depende del momento
+    // exacto de la primera consulta ni de esperar los 30 s del sondeo.
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await irASeccion(page, "Operar");
     await expect(page.getByRole("button", { name: "Notificaciones, 3 sin leer" })).toBeVisible();
   });

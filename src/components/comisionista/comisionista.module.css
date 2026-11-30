@@ -1,11 +1,16 @@
 /* Estilos compartidos de las pantallas de comisionista y propuestas (SCRUM-65). */
 .main {
   min-width: 0;
-  max-width: 980px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: clamp(var(--space-4), 2vw, 28px);
+}
+
+/* Ancho de lectura: el título arranca en el mismo sitio que en las pantallas anchas. */
+.main > * {
+  max-width: var(--layout-reading-width);
 }
 
 .cabecera {
