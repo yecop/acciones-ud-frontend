@@ -27,6 +27,22 @@ function filtrarPeriodo(datos, { desde, hasta }) {
 }
 
 export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, pagina }) {
+  function eventosIniciales() {
+    const orden = db.trading.ordenes.find((item) => item.historial.length > 1);
+    if (!orden) return [];
+    const ultimo = orden.historial.at(-1);
+    return [
+      {
+        id: nuevoUuid(),
+        tipo: "ORDEN_ESTADO_CAMBIADO",
+        actorId: ultimo.actor?.id,
+        referenciaId: orden.id,
+        fecha: ultimo.fecha,
+        traceId: ultimo.traceId,
+      },
+    ];
+  }
+
   const estado = () =>
     (db.gestion ??= {
       mercados: MERCADOS.map((mercado) => ({ ...mercado, feriados: [] })),
@@ -38,7 +54,7 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
       })),
       parametros: { porcentajePlataforma: 60, porcentajeComisionista: 40 },
       restricciones: [],
-      eventos: [],
+      eventos: eventosIniciales(),
     });
   const invalidar = (request, campo, problema) =>
     error(request, 400, "VALIDACION_FALLIDA", problema, { detalles: [{ campo, problema }] });

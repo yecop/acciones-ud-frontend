@@ -30,6 +30,12 @@ En SCRUM-67, abre **Portafolio y órdenes → Depósitos y retiros** desde una c
 
 Las suscripciones y listas de seguimiento demo se guardan por cuenta en la sesión de la pestaña. Fondos, administración y auditoría mantienen sus cambios en memoria. Los registros de roles y restricciones sirven para probar formularios. Su aplicación a la autenticación y a la ejecución de órdenes corresponde a los servicios que implementarán esas reglas. La confirmación de rutas y campos pendientes queda para SCRUM-42, 47 a 50, 54 y 55.
 
+## Auditoría y cumplimiento · SCRUM-69
+
+En modo mock, entra con `legal@correo.com` y abre **Auditoría**. El evento de orden de ejemplo permite abrir su trazabilidad. Puedes filtrar por rango de fechas, tipo o referencia y descargar el conjunto filtrado como CSV. Al crear o levantar una restricción, indica el motivo y la referencia de caso. El mock añade un evento auditable por cada cambio.
+
+La pantalla y las consultas de eventos y órdenes requieren el rol Legal. Las restricciones utilizan los endpoints compartidos con Administración. La integración real queda pendiente de confirmar el contrato de SCRUM-42.
+
 ## Pantalla Premium · SCRUM-66
 
 Inicia sesión como inversionista en modo mock y abre **Premium** en la navegación o entra a `/#/premium`. Elige un plan y una de las tarjetas de prueba para simular aprobación o rechazo. Después de activar la suscripción, prueba agregar `AAPL` a la watchlist y crear una alerta con un precio objetivo positivo. Puedes eliminar y reactivar ambos registros. Al cancelar la suscripción, el acceso queda restringido y puedes elegir un plan de nuevo.
