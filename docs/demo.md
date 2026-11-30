@@ -52,7 +52,7 @@ El registro de una cuenta nueva (`#/registro`) deja el usuario «pendiente de al
 | Propuesta vencida                     | `__mock.comisionista.vencer("<id>")` (ids en `__mock.comisionista.propuestas()`) |
 | Volver al estado inicial              | `__mock.reiniciar()`                                                             |
 
-Los datos del mock viven en memoria: recargar la página los restablece.
+Los datos del mock viven en memoria y recargar la página los restablece, salvo el perfil (nombre, celular, preferencias), el estado Premium y las sesiones, que se conservan en `sessionStorage` mientras la pestaña siga abierta. Para empezar de cero usa `__mock.reiniciar()` o cierra la pestaña.
 
 ## Qué es de verdad y qué es simulado
 
