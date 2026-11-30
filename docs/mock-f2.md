@@ -30,6 +30,12 @@ En SCRUM-67, abre **Portafolio y órdenes → Depósitos y retiros** desde una c
 
 Las suscripciones y listas de seguimiento demo se guardan por cuenta en la sesión de la pestaña. Fondos, administración y auditoría mantienen sus cambios en memoria. Los registros de roles y restricciones sirven para probar formularios. Su aplicación a la autenticación y a la ejecución de órdenes corresponde a los servicios que implementarán esas reglas. La confirmación de rutas y campos pendientes queda para SCRUM-42, 47 a 50, 54 y 55.
 
+## Reportes y dashboard · SCRUM-70
+
+El menú **Reportes** está habilitado para Inversionista, Comisionista, Legal y Junta Directiva. El servicio devuelve los reportes correspondientes a la sesión. Con `junta@correo.com` también puedes ver el gráfico, el detalle y el total de ingresos que devuelve el dashboard empresarial.
+
+El periodo se aplica a ambos servicios. Los archivos CSV se generan a partir de las respuestas del periodo aplicado. Con una fecha final anterior a los datos demo puedes probar el estado vacío. La integración real queda pendiente de confirmar los contratos de SCRUM-49 y SCRUM-50.
+
 ## Pantalla Premium · SCRUM-66
 
 Inicia sesión como inversionista en modo mock y abre **Premium** en la navegación o entra a `/#/premium`. Elige un plan y una de las tarjetas de prueba para simular aprobación o rechazo. Después de activar la suscripción, prueba agregar `AAPL` a la watchlist y crear una alerta con un precio objetivo positivo. Puedes eliminar y reactivar ambos registros. Al cancelar la suscripción, el acceso queda restringido y puedes elegir un plan de nuevo.
