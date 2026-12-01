@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSondeoVisible } from "./useSondeoVisible.js";
-import { listarNotificaciones, marcarNotificacionLeida } from "../api/notificacionesApi.js";
+import {
+  listarNotificaciones,
+  marcarNotificacionLeida,
+  marcarTodasLeidas,
+} from "../api/notificacionesApi.js";
 
 /**
  * Lista de notificaciones del usuario (`GET /notificaciones`), con filtros y paginación.
@@ -60,5 +64,16 @@ export function useNotificaciones(filtros = {}, { intervaloMs = 30_000 } = {}) {
     [cargar]
   );
 
-  return { ...estado, recargar, refrescar, marcarLeidas };
+  /** Marca todas las del usuario (no solo las de la página). Devuelve true si salió bien. */
+  const marcarTodas = useCallback(async () => {
+    try {
+      await marcarTodasLeidas();
+      await cargar({ silencioso: true });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [cargar]);
+
+  return { ...estado, recargar, refrescar, marcarLeidas, marcarTodas };
 }

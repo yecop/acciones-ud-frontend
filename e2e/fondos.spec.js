@@ -84,3 +84,21 @@ test("un reintento tras perder la respuesta conserva la clave del depósito", as
   expect(new Set(claves).size).toBe(1);
   expect(claves[0]).toBeTruthy();
 });
+
+test("la recarga con tarjeta lleva a la pasarela simulada y acredita el saldo", async ({
+  page,
+}) => {
+  await iniciarSesion(page, "nuevo@correo.com");
+  await page.goto("/#/portafolio/fondos");
+  const saldo = page.getByRole("region", { name: "Mi dinero" });
+  await page.getByRole("radio", { name: "Recarga con tarjeta" }).check();
+  await page.getByLabel("Monto (USD)").fill("75,00");
+  await page.getByRole("button", { name: "Pagar con tarjeta" }).click();
+
+  // El mock responde PENDIENTE con una urlPago que vuelve a esta misma pantalla.
+  await expect(page).toHaveURL(/#\/portafolio\/fondos\?movimiento=|#\/portafolio\/fondos$/);
+  await expect(page.getByText(/regreso de la pasarela/)).toBeVisible();
+  await expect(saldo).toContainText("75,00");
+  const historial = page.getByRole("region", { name: "Historial de movimientos" });
+  await expect(historial.getByRole("listitem").first()).toContainText("Depósito");
+});
