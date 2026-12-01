@@ -76,9 +76,9 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: #fbeae8;
+  background: var(--color-negative-soft);
   border: 1.5px solid var(--color-negative);
-  color: #8a2a20;
+  color: var(--color-negative-text);
 }
 
 .alertIcon {
