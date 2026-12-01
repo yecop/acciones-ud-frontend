@@ -1,8 +1,13 @@
 .page {
-  max-width: 1160px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
   display: grid;
   gap: var(--space-6);
+}
+
+/* Ancho de lectura: el título arranca en el mismo sitio que en las pantallas anchas. */
+.page > * {
+  max-width: var(--layout-reading-width);
 }
 .page h1 {
   margin: 8px 0 12px;

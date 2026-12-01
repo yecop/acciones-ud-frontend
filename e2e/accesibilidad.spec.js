@@ -10,9 +10,32 @@ import { iniciarSesion } from "./ayudas.js";
 const PANTALLAS = [
   {
     correo: "laura@correo.com",
-    rutas: ["/panel", "/acciones", "/operar", "/historial", "/portafolio", "/perfil"],
+    rutas: [
+      "/panel",
+      "/acciones",
+      "/operar",
+      "/historial",
+      "/portafolio",
+      "/premium",
+      "/perfil",
+      "/notificaciones",
+      "/mi-comisionista",
+      "/propuestas",
+    ],
   },
-  { correo: "carlos@correo.com", rutas: ["/acciones", "/operar", "/perfil"] },
+  {
+    correo: "carlos@correo.com",
+    rutas: [
+      "/acciones",
+      "/operar",
+      "/perfil",
+      "/notificaciones",
+      "/comisionista",
+      "/estrategias",
+      "/propuestas",
+      "/propuestas/nueva",
+    ],
+  },
 ];
 
 async function problemasGraves(page) {

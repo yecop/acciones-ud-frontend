@@ -81,7 +81,6 @@ export const RUTAS_PROTEGIDAS = [
     path: "/admin",
     titulo: "Administración",
     roles: [ROLES.ADM],
-    pendiente: "Administración",
   },
   {
     id: "auditoria",
