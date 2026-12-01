@@ -40,6 +40,12 @@ En modo mock, entra con `legal@correo.com` y abre **Auditoría**. El evento de o
 
 La pantalla y las consultas de eventos y órdenes requieren el rol Legal. Las restricciones utilizan los endpoints compartidos con Administración. La integración real queda pendiente de confirmar el contrato de SCRUM-42.
 
+## Reportes y dashboard · SCRUM-70
+
+El menú **Reportes** está habilitado para Inversionista, Comisionista, Legal y Junta Directiva. El servicio devuelve los reportes correspondientes a la sesión. Con `junta@correo.com` también puedes ver el gráfico, el detalle y el total de ingresos que devuelve el dashboard empresarial.
+
+El periodo se aplica a ambos servicios. Los archivos CSV se generan a partir de las respuestas del periodo aplicado. Con una fecha final anterior a los datos demo puedes probar el estado vacío. La integración real queda pendiente de confirmar los contratos de SCRUM-49 y SCRUM-50.
+
 ## Pantalla Premium · SCRUM-66
 
 Inicia sesión como inversionista en modo mock y abre **Premium** en la navegación o entra a `/#/premium`. Elige un plan y una de las tarjetas de prueba para simular aprobación o rechazo. Después de activar la suscripción, prueba agregar `AAPL` a la watchlist y crear una alerta con un precio objetivo positivo. Puedes eliminar y reactivar ambos registros. Al cancelar la suscripción, el acceso queda restringido y puedes elegir un plan de nuevo.

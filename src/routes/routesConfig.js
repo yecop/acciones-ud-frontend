@@ -92,8 +92,7 @@ export const RUTAS_PROTEGIDAS = [
     id: "reportes",
     path: "/reportes",
     titulo: "Reportes",
-    roles: [ROLES.INV, ROLES.COM, ROLES.JD],
-    pendiente: "Reportes",
+    roles: [ROLES.INV, ROLES.COM, ROLES.LEG, ROLES.JD],
   },
 ];
 
