@@ -1,0 +1,145 @@
+.main {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.main h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.main header p,
+.lista time {
+  color: var(--color-text-muted);
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.filtros,
+.form,
+.filtros label,
+.form label {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.filtros,
+.form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form {
+  max-width: 550px;
+}
+
+.filtros {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.filtros label,
+.form label {
+  gap: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+}
+
+.card input,
+.card select,
+.card textarea,
+.card button {
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.card textarea {
+  resize: vertical;
+}
+
+.card button {
+  justify-self: start;
+  font-weight: var(--font-weight-bold);
+}
+
+.card button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.card button.primary {
+  background: var(--color-brand-hero);
+  color: var(--color-text-on-brand);
+}
+
+.acciones,
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.exportar {
+  margin-top: var(--space-4);
+}
+
+.fila {
+  justify-content: space-between;
+}
+
+.lista {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+
+.lista li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.lista p {
+  margin: var(--space-1) 0;
+}
+
+.lista button {
+  margin-top: var(--space-2);
+}
+
+.error,
+.exito {
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-negative);
+  background: var(--color-page);
+}
+
+.exito {
+  border-color: var(--color-brand-strong);
+  background: var(--color-chip-soft);
+}
+
+@media (max-width: 580px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}

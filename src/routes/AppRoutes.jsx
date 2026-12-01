@@ -23,6 +23,7 @@ import OrdenesPage from "../pages/OrdenesPage.jsx";
 import HistorialOrdenesPage from "../pages/HistorialOrdenesPage.jsx";
 import PremiumPage from "../pages/PremiumPage.jsx";
 import AdministracionPage from "../pages/AdministracionPage.jsx";
+import AuditoriaPage from "../pages/AuditoriaPage.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { ETIQUETA_ROL, ROLES } from "../auth/roles.js";
 import { dashboardData } from "../data/dashboardData.js";
@@ -94,6 +95,7 @@ const PANTALLAS = {
   propuestas: <PropuestasPage />,
   premium: <PremiumPage />,
   admin: <AdministracionPage />,
+  auditoria: <AuditoriaPage />,
 };
 
 function PaginaPendiente({ ruta }) {

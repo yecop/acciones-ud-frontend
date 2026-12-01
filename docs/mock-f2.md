@@ -34,6 +34,12 @@ Las suscripciones y listas de seguimiento demo se guardan por cuenta en la sesi�
 
 Con `npm start`, inicia sesión como `admin@correo.com` y abre **Administración**. Puedes editar horarios y feriados según la zona horaria de cada mercado, crear y levantar restricciones, guardar el reparto de comisión y cambiar roles y certificaciones de prueba. Los dos porcentajes de comisión deben sumar exactamente 100 %. La integración con el backend queda sujeta a los contratos de SCRUM-47 y SCRUM-48.
 
+## Auditoría y cumplimiento · SCRUM-69
+
+En modo mock, entra con `legal@correo.com` y abre **Auditoría**. El evento de orden de ejemplo permite abrir su trazabilidad. Puedes filtrar por rango de fechas, tipo o referencia y descargar el conjunto filtrado como CSV. Al crear o levantar una restricción, indica el motivo y la referencia de caso. El mock añade un evento auditable por cada cambio.
+
+La pantalla y las consultas de eventos y órdenes requieren el rol Legal. Las restricciones utilizan los endpoints compartidos con Administración. La integración real queda pendiente de confirmar el contrato de SCRUM-42.
+
 ## Pantalla Premium · SCRUM-66
 
 Inicia sesión como inversionista en modo mock y abre **Premium** en la navegación o entra a `/#/premium`. Elige un plan y una de las tarjetas de prueba para simular aprobación o rechazo. Después de activar la suscripción, prueba agregar `AAPL` a la watchlist y crear una alerta con un precio objetivo positivo. Puedes eliminar y reactivar ambos registros. Al cancelar la suscripción, el acceso queda restringido y puedes elegir un plan de nuevo.
