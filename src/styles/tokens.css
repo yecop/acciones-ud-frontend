@@ -32,6 +32,12 @@
   --color-warning: #8a5a00;
   --color-warning-soft: #fff3d6;
   --color-warning-border: #e8c46a;
+  --color-warning-strong: #6f4800;
+  --color-negative-soft: #fdecea;
+  --color-negative-text: #8a1c1c;
+  --color-negative-border: #e9b4b0;
+  --color-brand-on-hero: #6ee7a8;
+  --color-focus-ring: color-mix(in srgb, var(--color-brand) 25%, transparent);
 
   --radius-sm: 10px;
   --radius-md: 18px;
@@ -40,5 +46,7 @@
 
   /* Layout */
   --layout-max-width: 1520px;
+  /* Ancho de lectura de listas y formularios dentro del contenedor principal. */
+  --layout-reading-width: 1040px;
   --card-radius: var(--radius-lg);
 }

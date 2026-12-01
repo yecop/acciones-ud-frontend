@@ -42,7 +42,7 @@
 
 .primaryButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(21, 96, 58, 0.35);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .backButton {

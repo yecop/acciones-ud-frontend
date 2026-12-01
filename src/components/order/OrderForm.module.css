@@ -34,14 +34,14 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: #fff6e6;
-  border: 1.5px solid #e0a030;
-  color: #7a5410;
+  background: var(--color-warning-soft);
+  border: 1.5px solid var(--color-warning-border);
+  color: var(--color-warning);
 }
 
 .bannerIcon {
   flex: 0 0 auto;
-  color: #c98600;
+  color: var(--color-warning);
   margin-top: 2px;
 }
 
@@ -82,7 +82,7 @@
 .sideSellActive {
   background: var(--color-negative);
   border-color: var(--color-negative);
-  color: #fff;
+  color: var(--color-text-on-brand);
 }
 
 /* Inputs */
@@ -111,7 +111,7 @@
 
 .inputWrap:focus-within {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(21, 96, 58, 0.18);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .prefix {
@@ -183,11 +183,11 @@
 }
 
 .submitQueue {
-  background: #c98600;
+  background: var(--color-warning);
 }
 
 .submitQueue:hover:not(:disabled) {
-  background: #a86f00;
+  background: var(--color-warning-strong);
 }
 
 .aviso {

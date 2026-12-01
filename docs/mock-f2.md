@@ -30,6 +30,16 @@ En SCRUM-67, abre **Portafolio y órdenes → Depósitos y retiros** desde una c
 
 Las suscripciones y listas de seguimiento demo se guardan por cuenta en la sesión de la pestaña. Fondos, administración y auditoría mantienen sus cambios en memoria. Los registros de roles y restricciones sirven para probar formularios. Su aplicación a la autenticación y a la ejecución de órdenes corresponde a los servicios que implementarán esas reglas. La confirmación de rutas y campos pendientes queda para SCRUM-42, 47 a 50, 54 y 55.
 
+## Administración · SCRUM-68
+
+Con `npm start`, inicia sesión como `admin@correo.com` y abre **Administración**. Puedes editar horarios y feriados según la zona horaria de cada mercado, crear y levantar restricciones, guardar el reparto de comisión y cambiar roles y certificaciones de prueba. Los dos porcentajes de comisión deben sumar exactamente 100 %. La integración con el backend queda sujeta a los contratos de SCRUM-47 y SCRUM-48.
+
+## Auditoría y cumplimiento · SCRUM-69
+
+En modo mock, entra con `legal@correo.com` y abre **Auditoría**. El evento de orden de ejemplo permite abrir su trazabilidad. Puedes filtrar por rango de fechas, tipo o referencia y descargar el conjunto filtrado como CSV. Al crear o levantar una restricción, indica el motivo y la referencia de caso. El mock añade un evento auditable por cada cambio.
+
+La pantalla y las consultas de eventos y órdenes requieren el rol Legal. Las restricciones utilizan los endpoints compartidos con Administración. La integración real queda pendiente de confirmar el contrato de SCRUM-42.
+
 ## Reportes y dashboard · SCRUM-70
 
 El menú **Reportes** está habilitado para Inversionista, Comisionista, Legal y Junta Directiva. El servicio devuelve los reportes correspondientes a la sesión. Con `junta@correo.com` también puedes ver el gráfico, el detalle y el total de ingresos que devuelve el dashboard empresarial.
