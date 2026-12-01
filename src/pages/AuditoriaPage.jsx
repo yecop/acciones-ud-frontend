@@ -4,6 +4,7 @@ import { etiquetaEstado } from "../components/order/estadosOrden.js";
 import Paginacion from "../components/ui/Paginacion.jsx";
 import RestriccionesLegal from "../components/auditoria/RestriccionesLegal.jsx";
 import { descargarEventosCsv } from "./auditoriaCsv.js";
+import { mensajeConsulta } from "../utils/errores.js";
 import styles from "./AuditoriaPage.module.css";
 
 const tipos = {
@@ -39,7 +40,7 @@ function Eventos({ revision, abrirOrden }) {
           setResultado({
             consulta,
             revision,
-            error: error.mensajeUsuario ?? "No pudimos consultar la auditoría.",
+            error: mensajeConsulta(error, "No pudimos consultar la auditoría."),
           });
         }
       });

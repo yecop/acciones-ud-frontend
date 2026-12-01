@@ -5,6 +5,7 @@ import {
   listarRestricciones,
 } from "../../api/gestionApi.js";
 import { listarMercados } from "../../api/mercadosApi.js";
+import { mensajeConsulta } from "../../utils/errores.js";
 import styles from "../../pages/AuditoriaPage.module.css";
 
 export default function RestriccionesLegal({ onCambio }) {
@@ -28,7 +29,7 @@ export default function RestriccionesLegal({ onCambio }) {
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setErrorCarga(error.mensajeUsuario ?? "No pudimos cargar las restricciones.");
+          setErrorCarga(mensajeConsulta(error, "No pudimos cargar las restricciones."));
         }
       });
     return () => controller.abort();
@@ -127,7 +128,8 @@ export default function RestriccionesLegal({ onCambio }) {
                     {item.mercado} · {item.activa ? "Activa" : "Levantada"}
                   </strong>
                   <p>
-                    {item.motivo} · {item.referenciaCaso}
+                    {item.motivo}
+                    {item.referenciaCaso ? ` · ${item.referenciaCaso}` : ""}
                   </p>
                   {item.motivoLevantamiento && (
                     <p>Motivo del levantamiento: {item.motivoLevantamiento}</p>

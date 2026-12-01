@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as api from "../api/gestionApi.js";
+import { mensajeConsulta } from "../utils/errores.js";
 import styles from "./AdministracionPage.module.css";
 
 const roles = {
@@ -30,7 +31,13 @@ function Seccion({ id, titulo, cargar, children }) {
         if (!controller.signal.aborted) setResultado({ datos });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setResultado({ error: mensajeError(error) });
+        if (!controller.signal.aborted) {
+          setResultado({
+            error: [404, 405, 501].includes(error.status)
+              ? mensajeConsulta(error)
+              : mensajeError(error),
+          });
+        }
       });
     return () => controller.abort();
   }, [cargar, intento]);
@@ -186,7 +193,7 @@ function Horarios({ mercados, actualizar }) {
           />
         </label>
         <p className={styles.ayuda} id="feriados-ayuda">
-          Escribe una fecha por línea en formato AAAA-MM-DD.
+          Escribe una fecha por línea en formato AAAA-MM-DD. Se suman a los feriados ya registrados.
         </p>
       </Formulario>
     </>
@@ -265,7 +272,8 @@ function Restricciones({ restricciones, mercados, actualizar }) {
                 {item.mercado} · {item.activa ? "Activa" : "Levantada"}
               </strong>
               <p>
-                {item.motivo} · {item.referenciaCaso}
+                {item.motivo}
+                {item.referenciaCaso ? ` · ${item.referenciaCaso}` : ""}
               </p>
               {item.activa && (
                 <button
@@ -323,6 +331,7 @@ function validarReparto(datos) {
 
 function EditorUsuario({ usuario, actualizar }) {
   const [rol, setRol] = useState(usuario.rol);
+  const [certificado, setCertificado] = useState(Boolean(usuario.certificado));
   return (
     <Formulario
       nombre="Editar usuario"
@@ -331,10 +340,13 @@ function EditorUsuario({ usuario, actualizar }) {
       validar={(datos) => {
         const nuevoRol = datos.get("rol");
         if (!Object.hasOwn(roles, nuevoRol)) throw new Error("Selecciona un rol válido.");
-        return {
-          rol: nuevoRol,
-          certificado: nuevoRol === "COMISIONISTA" && datos.has("certificado"),
-        };
+        const certifica = nuevoRol === "COMISIONISTA" && datos.has("certificado");
+        const numeroLicencia = (datos.get("numeroLicencia") ?? "").trim();
+        const entidadCertificadora = (datos.get("entidadCertificadora") ?? "").trim();
+        if (nuevoRol === "COMISIONISTA" && (!numeroLicencia || !entidadCertificadora)) {
+          throw new Error("Indica el número de licencia y la entidad certificadora.");
+        }
+        return { rol: nuevoRol, certificado: certifica, numeroLicencia, entidadCertificadora };
       }}
       guardar={(datos) => api.actualizarUsuario(usuario.id, datos)}
       onGuardado={(guardado) => actualizar((lista) => actualizarElemento(lista, guardado))}
@@ -350,10 +362,26 @@ function EditorUsuario({ usuario, actualizar }) {
         </select>
       </label>
       {rol === "COMISIONISTA" && (
-        <label className={styles.checkbox}>
-          <input type="checkbox" name="certificado" defaultChecked={usuario.certificado} />{" "}
-          Comisionista certificado
-        </label>
+        <>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              name="certificado"
+              checked={certificado}
+              onChange={(evento) => setCertificado(evento.target.checked)}
+            />{" "}
+            Comisionista certificado
+          </label>
+          <label className={styles.campo}>
+            Número de licencia
+            <input name="numeroLicencia" defaultValue={usuario.numeroLicencia} />
+          </label>
+          <label className={styles.campo}>
+            Entidad certificadora
+            <input name="entidadCertificadora" defaultValue={usuario.entidadCertificadora} />
+          </label>
+          <p className={styles.ayuda}>La certificación vale un año desde hoy.</p>
+        </>
       )}
     </Formulario>
   );

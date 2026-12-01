@@ -52,7 +52,18 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
         rol,
         certificado: rol === COM,
       })),
-      parametros: { porcentajePlataforma: 60, porcentajeComisionista: 40 },
+      parametros: [
+        {
+          clave: "comision.reparto.plataforma",
+          valor: "60.00",
+          descripcion: "Porcentaje de la comisión para Acciones UD con comisionista",
+        },
+        {
+          clave: "comision.reparto.comisionista",
+          valor: "40.00",
+          descripcion: "Porcentaje de la comisión para el comisionista",
+        },
+      ],
       restricciones: [],
       eventos: eventosIniciales(),
     });
@@ -87,51 +98,98 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
   };
 
   return [
-    rest.get(
-      `${raiz}/admin/mercados`,
-      protegido([ADM], () => HttpResponse.json(estado().mercados))
-    ),
-    rest.patch(
-      `${raiz}/admin/mercados/:codigo`,
+    rest.put(
+      `${raiz}/admin/mercados/:codigo/horario`,
       protegido([ADM], async (ctx) => {
         const { request, params } = ctx;
         const mercado = estado().mercados.find(({ codigo }) => codigo === params.codigo);
         if (!mercado) return noEncontrado(request);
         const datos = await leerCuerpo(request);
-        const { horaApertura, horaCierre, feriados } = { ...mercado, ...datos };
+        const { zonaHoraria, horaApertura, horaCierre } = { ...mercado, ...datos };
+        if (typeof zonaHoraria !== "string" || !zonaHoraria.trim()) {
+          return invalidar(request, "zonaHoraria", "Indica la zona horaria del mercado.");
+        }
         if (!HORA.test(horaApertura))
           return invalidar(request, "horaApertura", "Indica una hora válida.");
         if (!HORA.test(horaCierre) || horaCierre <= horaApertura) {
           return invalidar(request, "horaCierre", "El cierre debe ser posterior a la apertura.");
         }
-        if (!Array.isArray(feriados) || !feriados.every(fechaValida)) {
-          return invalidar(request, "feriados", "Indica fechas válidas para los feriados.");
-        }
-        Object.assign(mercado, { horaApertura, horaCierre, feriados: [...new Set(feriados)] });
+        Object.assign(mercado, { zonaHoraria, horaApertura, horaCierre });
         registrar(ctx, "HORARIO_ACTUALIZADO", mercado.codigo);
-        return HttpResponse.json(mercado);
+        return HttpResponse.json({ codigo: mercado.codigo, zonaHoraria, horaApertura, horaCierre });
+      })
+    ),
+    rest.post(
+      `${raiz}/admin/mercados/:codigo/feriados`,
+      protegido([ADM], async ({ request, params }) => {
+        const mercado = estado().mercados.find(({ codigo }) => codigo === params.codigo);
+        if (!mercado) return noEncontrado(request);
+        const { fecha } = await leerCuerpo(request);
+        if (!fechaValida(fecha)) return invalidar(request, "fecha", "Indica una fecha válida.");
+        if (!mercado.feriados.includes(fecha)) mercado.feriados.push(fecha);
+        return HttpResponse.json(
+          { codigo: mercado.codigo, feriados: mercado.feriados },
+          { status: 201 }
+        );
+      })
+    ),
+    rest.delete(
+      `${raiz}/admin/mercados/:codigo/feriados/:fecha`,
+      protegido([ADM], ({ request, params }) => {
+        const mercado = estado().mercados.find(({ codigo }) => codigo === params.codigo);
+        if (!mercado) return noEncontrado(request);
+        mercado.feriados = mercado.feriados.filter((fecha) => fecha !== params.fecha);
+        return HttpResponse.json({ codigo: mercado.codigo, feriados: mercado.feriados });
       })
     ),
     rest.get(
       `${raiz}/admin/usuarios`,
       protegido([ADM], () => HttpResponse.json(estado().usuarios))
     ),
-    rest.patch(
-      `${raiz}/admin/usuarios/:id`,
+    rest.put(
+      `${raiz}/admin/comisionistas/:id/certificacion`,
       protegido([ADM], async (ctx) => {
         const { request, params } = ctx;
         const usuario = estado().usuarios.find(({ id }) => id === params.id);
         if (!usuario) return noEncontrado(request);
         const datos = await leerCuerpo(request);
-        const rol = datos.rol ?? usuario.rol;
-        const certificado = datos.certificado ?? (rol === COM && usuario.certificado);
-        if (!ROLES.includes(rol)) return invalidar(request, "rol", "Selecciona un rol válido.");
-        if (typeof certificado !== "boolean" || (certificado && rol !== COM)) {
-          return invalidar(request, "certificado", "Solo se pueden certificar comisionistas.");
+        for (const campo of ["numeroLicencia", "entidadCertificadora"]) {
+          if (typeof datos[campo] !== "string" || !datos[campo].trim()) {
+            return invalidar(request, campo, "El campo es obligatorio");
+          }
         }
-        Object.assign(usuario, { rol, certificado });
+        if (typeof datos.activo !== "boolean") {
+          return invalidar(request, "activo", "Debe indicarse si la certificación queda activa");
+        }
+        Object.assign(usuario, {
+          certificado: datos.activo,
+          numeroLicencia: datos.numeroLicencia.trim(),
+          entidadCertificadora: datos.entidadCertificadora.trim(),
+        });
         registrar(ctx, "USUARIO_ACTUALIZADO", usuario.id);
-        return HttpResponse.json(usuario);
+        return HttpResponse.json({ usuarioId: usuario.id, ...datos });
+      })
+    ),
+    rest.put(
+      `${raiz}/admin/usuarios/:id/rol`,
+      protegido([ADM], async (ctx) => {
+        const { request, params } = ctx;
+        const usuario = estado().usuarios.find(({ id }) => id === params.id);
+        if (!usuario) return noEncontrado(request);
+        const { rol: pedido } = await leerCuerpo(request);
+        const rol = pedido === "ADMIN" ? ADM : pedido;
+        if (!ROLES.includes(rol)) return invalidar(request, "rol", "Selecciona un rol válido.");
+        if (usuario.rol === rol) return HttpResponse.json({ usuarioId: usuario.id, rol });
+        if (rol === COM && !usuario.certificado) {
+          return invalidar(
+            request,
+            "rol",
+            "Antes de asignar COMISIONISTA debe aprobarse su certificación"
+          );
+        }
+        Object.assign(usuario, { rol, certificado: rol === COM && usuario.certificado });
+        registrar(ctx, "USUARIO_ACTUALIZADO", usuario.id);
+        return HttpResponse.json({ usuarioId: usuario.id, rol });
       })
     ),
     rest.get(
@@ -139,20 +197,19 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
       protegido([ADM], () => HttpResponse.json(estado().parametros))
     ),
     rest.put(
-      `${raiz}/admin/parametros`,
+      `${raiz}/admin/parametros/:clave`,
       protegido([ADM], async (ctx) => {
-        const { porcentajePlataforma, porcentajeComisionista } = await leerCuerpo(ctx.request);
-        if (
-          ![porcentajePlataforma, porcentajeComisionista].every(
-            (n) => Number.isFinite(n) && n >= 0 && n <= 100
-          ) ||
-          Math.abs(porcentajePlataforma + porcentajeComisionista - 100) > 1e-9
-        ) {
-          return invalidar(ctx.request, "porcentajePlataforma", "El reparto debe sumar 100 %.");
+        const { request, params } = ctx;
+        const parametro = estado().parametros.find(({ clave }) => clave === params.clave);
+        if (!parametro) return noEncontrado(request);
+        const { valor } = await leerCuerpo(request);
+        const numero = Number(valor);
+        if (typeof valor !== "string" || !/^\d{1,3}(\.\d{1,2})?$/.test(valor) || numero > 100) {
+          return invalidar(request, "valor", "El porcentaje debe estar entre 0 y 100");
         }
-        estado().parametros = { porcentajePlataforma, porcentajeComisionista };
-        registrar(ctx, "PARAMETROS_ACTUALIZADOS", "COMISION");
-        return HttpResponse.json(estado().parametros);
+        parametro.valor = numero.toFixed(2);
+        registrar(ctx, "PARAMETROS_ACTUALIZADOS", parametro.clave);
+        return HttpResponse.json(parametro);
       })
     ),
     rest.get(
@@ -184,47 +241,41 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
       protegido([ADM, LEG], () => HttpResponse.json(estado().restricciones))
     ),
     rest.post(
-      `${raiz}/restricciones`,
+      `${raiz}/admin/mercados/:codigo/restricciones`,
       protegido([ADM, LEG], async (ctx) => {
-        const { request } = ctx;
+        const { request, params } = ctx;
+        const mercado = estado().mercados.find(({ codigo }) => codigo === params.codigo);
+        if (!mercado) return noEncontrado(request);
         const datos = await leerCuerpo(request);
-        if (!MERCADOS.some(({ codigo }) => codigo === datos.mercado)) {
-          return invalidar(request, "mercado", "Selecciona un mercado válido.");
+        if (typeof datos.motivo !== "string" || !datos.motivo.trim()) {
+          return invalidar(request, "motivo", "El motivo es obligatorio");
         }
-        for (const campo of ["motivo", "referenciaCaso"]) {
-          if (typeof datos[campo] !== "string" || !datos[campo].trim()) {
-            return invalidar(request, campo, "Completa este campo.");
-          }
+        if (!Number.isFinite(Date.parse(datos.iniciaEn))) {
+          return invalidar(request, "iniciaEn", "Indica una fecha de inicio válida.");
         }
         const restriccion = {
           id: nuevoUuid(),
-          mercado: datos.mercado,
+          mercado: mercado.codigo,
           motivo: datos.motivo.trim(),
-          referenciaCaso: datos.referenciaCaso.trim(),
           activa: true,
         };
         estado().restricciones.unshift(restriccion);
         registrar(ctx, "RESTRICCION_CREADA", restriccion.id);
-        return HttpResponse.json(restriccion, { status: 201 });
+        return HttpResponse.json({ codigo: mercado.codigo, restriccion }, { status: 201 });
       })
     ),
-    rest.patch(
-      `${raiz}/restricciones/:id`,
-      protegido([ADM, LEG], async (ctx) => {
-        const restriccion = estado().restricciones.find(({ id }) => id === ctx.params.id);
+    rest.delete(
+      `${raiz}/admin/mercados/:codigo/restricciones/:id`,
+      protegido([ADM, LEG], (ctx) => {
+        const restriccion = estado().restricciones.find(
+          ({ id, mercado }) => id === ctx.params.id && mercado === ctx.params.codigo
+        );
         if (!restriccion) return noEncontrado(ctx.request);
-        const { motivo, referenciaCaso } = await leerCuerpo(ctx.request);
-        if (typeof motivo !== "string" || !motivo.trim()) {
-          return invalidar(ctx.request, "motivo", "Indica el motivo para levantar la restricción.");
-        }
-        if (typeof referenciaCaso !== "string" || !referenciaCaso.trim()) {
-          return invalidar(ctx.request, "referenciaCaso", "Indica la referencia del caso.");
-        }
         if (restriccion.activa) {
-          Object.assign(restriccion, { activa: false, motivoLevantamiento: motivo.trim() });
+          restriccion.activa = false;
           registrar(ctx, "RESTRICCION_LEVANTADA", restriccion.id);
         }
-        return HttpResponse.json(restriccion);
+        return HttpResponse.json({ codigo: restriccion.mercado, restriccion });
       })
     ),
     rest.get(
