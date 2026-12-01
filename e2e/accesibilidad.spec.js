@@ -16,6 +16,7 @@ const PANTALLAS = [
       "/operar",
       "/historial",
       "/portafolio",
+      "/portafolio/fondos",
       "/premium",
       "/perfil",
       "/notificaciones",
@@ -36,6 +37,9 @@ const PANTALLAS = [
       "/propuestas/nueva",
     ],
   },
+  { correo: "admin@correo.com", rutas: ["/admin"] },
+  { correo: "legal@correo.com", rutas: ["/auditoria"] },
+  { correo: "junta@correo.com", rutas: ["/reportes"] },
 ];
 
 async function problemasGraves(page) {
