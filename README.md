@@ -23,6 +23,8 @@ npm run preview  # previsualiza el build
 | `npm run format:check` | Prettier (solo verifica)                                |
 | `npm test`             | Vitest (bloqueante en CI)                               |
 
+> Para presentar la app: [guía de demo](docs/demo.md) (cuentas, recorrido y casos simulados).
+
 ### Cuentas del mock
 
 Contraseña de todas: `Demo1234` · Código MFA: `482913` (`111111` simula un código vencido).

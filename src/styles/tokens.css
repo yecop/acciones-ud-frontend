@@ -40,5 +40,7 @@
 
   /* Layout */
   --layout-max-width: 1520px;
+  /* Ancho de lectura de listas y formularios dentro del contenedor principal. */
+  --layout-reading-width: 1040px;
   --card-radius: var(--radius-lg);
 }
