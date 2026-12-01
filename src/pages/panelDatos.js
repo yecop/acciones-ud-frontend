@@ -37,8 +37,10 @@ export function construirDatosPanel({ base, persona, saldo, dashboard, estadoMer
   const portafolio = dashboard?.portafolio ?? null;
   const destacada = dashboard?.accionesInteres?.[0] ?? null;
 
-  const ganancia = portafolio?.gananciaPerdidaDia;
-  const tonoGanancia = ganancia === undefined ? "neutral" : toneFromValue(ganancia);
+  // Las métricas del día necesitan el cierre anterior; mientras el backend no lo tenga, no vienen.
+  const ganancia = portafolio?.gananciaPerdidaDia ?? null;
+  const tonoGanancia = ganancia === null ? "neutral" : toneFromValue(ganancia);
+  const variacion = destacada?.variacionPorcentaje ?? null;
 
   const kpis = [
     {
@@ -56,8 +58,8 @@ export function construirDatosPanel({ base, persona, saldo, dashboard, estadoMer
     {
       id: "today",
       label: "Ganancia de hoy",
-      value: portafolio ? conSigno(ganancia) : NO_DISPONIBLE,
-      hint: portafolio ? "En el día" : "No disponible",
+      value: portafolio && ganancia !== null ? conSigno(ganancia) : NO_DISPONIBLE,
+      hint: !portafolio ? "No disponible" : ganancia !== null ? "En el día" : "Sin cierre anterior",
       tone: tonoGanancia === "positive" ? "positive" : undefined,
     },
     {
@@ -75,8 +77,9 @@ export function construirDatosPanel({ base, persona, saldo, dashboard, estadoMer
         name: destacada.nombre,
         market: destacada.mercado,
         price: formatCurrency(destacada.precio),
-        change: formatPercent(destacada.variacionPorcentaje),
-        tone: toneFromValue(destacada.variacionPorcentaje) === "negative" ? "negative" : "positive",
+        change: variacion === null ? NO_DISPONIBLE : formatPercent(variacion),
+        tone:
+          variacion !== null && toneFromValue(variacion) === "negative" ? "negative" : "positive",
         // El contrato aún no entrega historial de precios: el trazo y las estadísticas son de ejemplo.
         ejemplo: true,
       }
