@@ -21,8 +21,8 @@ Contraseña de todas las cuentas: `Demo1234` · código MFA: `482913` (`111111` 
 | `nuevo@correo.com`     | Inversionista   | Cuenta vacía: portafolio y órdenes sin datos                             |
 | `carlos@correo.com`    | Comisionista    | Clientes, estrategias, crear y seguir propuestas                         |
 | `admin@correo.com`     | Administrador   | Administración: horarios, restricciones, reparto de comisión, roles      |
-| `legal@correo.com`     | Legal           | Auditoría: eventos, filtros, exportar CSV y trazabilidad de una orden    |
-| `junta@correo.com`     | Junta directiva | Reportes: ingresos por periodo, mercado y fuente, y descarga en CSV      |
+| `legal@correo.com`     | Legal           | Auditoría: eventos, exportar CSV, trazabilidad y restricciones           |
+| `junta@correo.com`     | Junta directiva | Reportes con dashboard: ingresos por periodo, mercado y fuente y CSV     |
 
 El registro de una cuenta nueva (`#/registro`) deja el usuario «pendiente de alta»: no puede ingresar hasta que se habilite.
 
@@ -36,8 +36,8 @@ El registro de una cuenta nueva (`#/registro`) deja el usuario «pendiente de al
 5. **Notificaciones.** La campana cuenta no leídas; vistas Todas/Sin leer, filtro por tipo y enlace a la orden. Ejecutar o cancelar una orden genera su aviso. No consulta mientras la pestaña está oculta.
 6. **Comisionista.** Con Carlos: clientes (solo los suyos), estrategias y crear una propuesta. Con Mateo: aprobar → firmar, o rechazar. Si Carlos abre por URL a un cliente ajeno (p. ej. Valentina), la app avisa que no está asignado a su cuenta y no muestra sus datos.
 7. **Administración (Admin).** Cambiar el horario de un mercado y sus feriados, crear y levantar una restricción de mercado (pide motivo y referencia de caso), editar el reparto de comisión (plataforma y comisionista deben sumar 100 %) y los roles y certificaciones de los usuarios.
-8. **Auditoría (Legal).** Filtrar los eventos por tipo y fechas, descargar el reporte CSV y consultar la trazabilidad de una orden con su ID. Los cambios que hizo Admin en el paso 7 aparecen como eventos.
-9. **Reportes (Junta).** Aplicar un periodo, ver los ingresos totales y su desglose por mercado y fuente, y descargar los CSV.
+8. **Auditoría (Legal).** Filtrar los eventos por tipo, referencia y fechas, descargar el reporte CSV, consultar la trazabilidad de una orden con su ID y crear o levantar restricciones de mercado. Los cambios que hizo Admin en el paso 7 aparecen como eventos.
+9. **Reportes (Junta).** Aplicar un periodo, ver el dashboard empresarial (ingresos totales y su desglose por mercado y fuente) y descargar los CSV. Laura, Carlos y Legal también abren Reportes, pero ven solo la lista de reportes disponibles de su rol.
 10. **Errores.** Sesión que vence (renovación automática), proveedor de cotizaciones caído y propuesta vencida (ver «Casos simulados»).
 
 ## Casos simulados (consola del navegador)
