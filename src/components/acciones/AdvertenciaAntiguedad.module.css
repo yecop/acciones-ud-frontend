@@ -1,7 +1,7 @@
 /* Los temas aún no definen un color de advertencia: se usa un ámbar legible en claro y oscuro. */
 .chip {
-  --warn: var(--color-warning, #b45309);
-  --warn-soft: var(--color-warning-soft, rgba(245, 158, 11, 0.16));
+  --warn: var(--color-warning);
+  --warn-soft: var(--color-warning-soft);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -25,15 +25,15 @@
 }
 
 .desactualizada {
-  --warn: var(--color-warning, #b45309);
-  --warn-soft: var(--color-warning-soft, rgba(245, 158, 11, 0.16));
+  --warn: var(--color-warning);
+  --warn-soft: var(--color-warning-soft);
   background: var(--warn-soft);
   border-color: var(--warn);
   color: var(--warn);
 }
 
 .proveedor {
-  background: rgba(229, 72, 77, 0.12);
+  background: color-mix(in srgb, var(--color-negative) 12%, transparent);
   border-color: var(--color-negative);
   color: var(--color-negative);
 }
