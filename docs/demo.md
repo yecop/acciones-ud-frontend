@@ -20,9 +20,9 @@ Contraseña de todas las cuentas: `Demo1234` · código MFA: `482913` (`111111` 
 | `valentina@correo.com` | Inversionista   | Cliente de Andrea P., sin propuestas: estado vacío y «no ve» lo de Mateo |
 | `nuevo@correo.com`     | Inversionista   | Cuenta vacía: portafolio y órdenes sin datos                             |
 | `carlos@correo.com`    | Comisionista    | Clientes, estrategias, crear y seguir propuestas                         |
-| `admin@correo.com`     | Administrador   | Acceso por rol (pantalla en construcción)                                |
-| `legal@correo.com`     | Legal           | Acceso por rol (pantalla en construcción)                                |
-| `junta@correo.com`     | Junta directiva | Acceso por rol (pantalla en construcción)                                |
+| `admin@correo.com`     | Administrador   | Administración: horarios, restricciones, reparto de comisión, roles      |
+| `legal@correo.com`     | Legal           | Auditoría: eventos, exportar CSV, trazabilidad y restricciones           |
+| `junta@correo.com`     | Junta directiva | Reportes con dashboard: ingresos por periodo, mercado y fuente y CSV     |
 
 El registro de una cuenta nueva (`#/registro`) deja el usuario «pendiente de alta»: no puede ingresar hasta que se habilite.
 
@@ -30,11 +30,15 @@ El registro de una cuenta nueva (`#/registro`) deja el usuario «pendiente de al
 
 1. **Acceso y seguridad.** Ingreso con MFA de Laura; error de código; abrir `#/admin` con Laura → «no tienes acceso».
 2. **Panel y acciones (Laura).** Panel con fondos, portafolio y gráfica; Acciones: filtrar por mercado y abrir una cotización.
+   **Fondos:** desde Portafolio, «Depósitos y retiros»: depositar un monto, retirar (no puede superar el saldo disponible) y ver el historial de movimientos. En Premium, la suscripción se paga con la tarjeta de prueba de Stripe (4242 aprueba, 0002 rechaza).
 3. **Órdenes.** Operar → Comprar con orden de mercado, límite, Stop Loss y Take Profit; el formulario bloquea combinaciones no permitidas y pide confirmar antes de programar. Con el mercado cerrado la orden se encola y muestra la próxima apertura.
 4. **Historial.** Filtros, paginación en la URL, detalle de una orden y cancelación con confirmación.
 5. **Notificaciones.** La campana cuenta no leídas; vistas Todas/Sin leer, filtro por tipo y enlace a la orden. Ejecutar o cancelar una orden genera su aviso. No consulta mientras la pestaña está oculta.
 6. **Comisionista.** Con Carlos: clientes (solo los suyos), estrategias y crear una propuesta. Con Mateo: aprobar → firmar, o rechazar. Si Carlos abre por URL a un cliente ajeno (p. ej. Valentina), la app avisa que no está asignado a su cuenta y no muestra sus datos.
-7. **Errores.** Sesión que vence (renovación automática), proveedor de cotizaciones caído y propuesta vencida (ver «Casos simulados»).
+7. **Administración (Admin).** Cambiar el horario de un mercado y sus feriados, crear y levantar una restricción de mercado (pide motivo y referencia de caso), editar el reparto de comisión (plataforma y comisionista deben sumar 100 %) y los roles y certificaciones de los usuarios.
+8. **Auditoría (Legal).** Filtrar los eventos por tipo, referencia y fechas, descargar el reporte CSV, consultar la trazabilidad de una orden con su ID y crear o levantar restricciones de mercado. Los cambios que hizo Admin en el paso 7 aparecen como eventos.
+9. **Reportes (Junta).** Aplicar un periodo, ver el dashboard empresarial (ingresos totales y su desglose por mercado y fuente) y descargar los CSV. Laura, Carlos y Legal también abren Reportes, pero ven solo la lista de reportes disponibles de su rol.
+10. **Errores.** Sesión que vence (renovación automática), proveedor de cotizaciones caído y propuesta vencida (ver «Casos simulados»).
 
 ## Casos simulados (consola del navegador)
 
@@ -58,7 +62,8 @@ Los datos del mock viven en memoria y recargar la página los restablece, salvo 
 
 - La interfaz, las validaciones, los permisos por rol y el manejo de errores (403, 409, 5xx, red) son reales.
 - Las cotizaciones, órdenes, saldos y propuestas vienen del mock; el contrato asumido está en [`trading-mock.md`](trading-mock.md), con las preguntas abiertas para backend.
-- Administración, Auditoría y Reportes son pantallas pendientes: solo se demuestra el control de acceso por rol.
+- Administración, Auditoría y Reportes ya tienen pantallas: la interfaz, las validaciones y los permisos son reales; los datos (horarios, restricciones, eventos e ingresos) vienen del mock.
+- El pago de Premium es de prueba y no genera cobros.
 
 ## Calidad
 
