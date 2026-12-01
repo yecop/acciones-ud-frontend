@@ -30,6 +30,10 @@ En SCRUM-67, abre **Portafolio y órdenes → Depósitos y retiros** desde una c
 
 Las suscripciones y listas de seguimiento demo se guardan por cuenta en la sesión de la pestaña. Fondos, administración y auditoría mantienen sus cambios en memoria. Los registros de roles y restricciones sirven para probar formularios. Su aplicación a la autenticación y a la ejecución de órdenes corresponde a los servicios que implementarán esas reglas. La confirmación de rutas y campos pendientes queda para SCRUM-42, 47 a 50, 54 y 55.
 
+## Administración · SCRUM-68
+
+Con `npm start`, inicia sesión como `admin@correo.com` y abre **Administración**. Puedes editar horarios y feriados según la zona horaria de cada mercado, crear y levantar restricciones, guardar el reparto de comisión y cambiar roles y certificaciones de prueba. Los dos porcentajes de comisión deben sumar exactamente 100 %. La integración con el backend queda sujeta a los contratos de SCRUM-47 y SCRUM-48.
+
 ## Pantalla Premium · SCRUM-66
 
 Inicia sesión como inversionista en modo mock y abre **Premium** en la navegación o entra a `/#/premium`. Elige un plan y una de las tarjetas de prueba para simular aprobación o rechazo. Después de activar la suscripción, prueba agregar `AAPL` a la watchlist y crear una alerta con un precio objetivo positivo. Puedes eliminar y reactivar ambos registros. Al cancelar la suscripción, el acceso queda restringido y puedes elegir un plan de nuevo.
