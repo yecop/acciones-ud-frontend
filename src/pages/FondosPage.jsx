@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { depositar, listarMovimientos, retirar } from "../api/fondosApi.js";
+import { Link, useSearchParams } from "react-router-dom";
+import { depositar, listarMovimientos, recargar, retirar } from "../api/fondosApi.js";
 import { nuevoUuid } from "../api/httpClient.js";
 import { obtenerSaldo } from "../api/portafolioApi.js";
 import { formatCurrency } from "../components/portafolio/portafolioUtils.js";
@@ -17,6 +17,11 @@ const TIPOS = {
   RESERVA: "Reserva",
   LIBERACION: "Liberación",
   LIQUIDACION: "Liquidación",
+};
+const OPCIONES = {
+  DEPOSITO: "Depósito",
+  RETIRO: "Retiro",
+  RECARGA: "Recarga con tarjeta",
 };
 const ESTADOS = {
   COMPLETADO: "Completado",
@@ -132,6 +137,8 @@ export default function FondosPage() {
   const [errorMonto, setErrorMonto] = useState("");
   const [errorOperacion, setErrorOperacion] = useState("");
   const [exito, setExito] = useState("");
+  const [params, setParams] = useSearchParams();
+  const retorno = params.get("movimiento");
   const campoMonto = useRef(null);
   const enCurso = useRef(false);
   const intencion = useRef(null);
@@ -150,6 +157,17 @@ export default function FondosPage() {
       });
     return () => controller.abort();
   }, [intentoSaldo]);
+
+  useEffect(() => {
+    // Al volver de la pasarela (success_url / cancel_url traen ?movimiento=<id>).
+    if (!retorno) return;
+    setExito(
+      "Recibimos tu regreso de la pasarela. El saldo se actualiza cuando se confirma el pago."
+    );
+    setIntentoSaldo((i) => i + 1);
+    setConsulta({ pagina: 0 });
+    setParams({}, { replace: true });
+  }, [retorno, setParams]);
 
   function limpiarMensajes() {
     setErrorMonto("");
@@ -186,6 +204,21 @@ export default function FondosPage() {
     enCurso.current = true;
     setGuardando(true);
     try {
+      if (tipo === "RECARGA") {
+        const recarga = await recargar(monto, { idempotencyKey: intencion.current.clave });
+        if (!recarga?.movimiento) throw new Error("Resultado inválido.");
+        if (!recarga.urlPago) {
+          setErrorOperacion(
+            "Esta recarga ya no tiene una sesión de pago abierta. Revisa el historial o inicia otra."
+          );
+          intencion.current = null;
+          setConsulta({ pagina: 0 });
+          return;
+        }
+        // La pasarela confirma el pago por su cuenta; aquí solo se lleva al usuario a pagar.
+        window.location.assign(recarga.urlPago);
+        return;
+      }
       const resultado = await operacion(monto, { idempotencyKey: intencion.current.clave });
       if (!resultado?.saldo || !resultado.movimiento) throw new Error("Resultado inválido.");
       setSaldo(resultado.saldo);
@@ -207,7 +240,12 @@ export default function FondosPage() {
           setErrorOperacion(
             mensajeDe(error, "No pudimos confirmar el movimiento. Reintenta con el mismo monto.")
           );
-        if ([400, 409].includes(error.status)) intencion.current = null;
+        if (error.codigo === "PASARELA_NO_CONFIGURADA") {
+          setErrorOperacion(
+            "Las recargas con tarjeta no están disponibles por ahora. Usa un depósito simulado."
+          );
+        }
+        if ([400, 409, 503].includes(error.status)) intencion.current = null;
       }
     } finally {
       enCurso.current = false;
@@ -247,7 +285,7 @@ export default function FondosPage() {
             <fieldset className={styles.form} disabled={guardando}>
               <legend>Tipo de movimiento</legend>
               <div className={styles.opciones}>
-                {["DEPOSITO", "RETIRO"].map((opcion) => (
+                {["DEPOSITO", "RETIRO", "RECARGA"].map((opcion) => (
                   <label key={opcion} className={styles.opcion}>
                     <input
                       type="radio"
@@ -259,7 +297,7 @@ export default function FondosPage() {
                         limpiarMensajes();
                       }}
                     />
-                    {TIPOS[opcion]}
+                    {OPCIONES[opcion]}
                   </label>
                 ))}
               </div>
@@ -297,7 +335,9 @@ export default function FondosPage() {
                   ? "Procesando…"
                   : tipo === "DEPOSITO"
                     ? "Confirmar depósito"
-                    : "Confirmar retiro"}
+                    : tipo === "RECARGA"
+                      ? "Pagar con tarjeta"
+                      : "Confirmar retiro"}
               </button>
             </fieldset>
             {errorOperacion && (

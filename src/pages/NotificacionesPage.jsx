@@ -64,6 +64,14 @@ export default function NotificacionesPage() {
     if (soloSinLeer && ids.length === lista.length && pagina > 1) cambiar({ pagina: pagina - 1 });
   };
 
+  const marcarTodas = async () => {
+    setAviso(null);
+    const bien = await datos.marcarTodas();
+    refrescarCampana();
+    if (!bien) setAviso("No pudimos marcarlas como leídas. Inténtalo de nuevo.");
+    else if (soloSinLeer && pagina > 1) cambiar({ pagina: 1 });
+  };
+
   return (
     <div className={styles.main}>
       <div className={styles.cabecera}>
@@ -74,13 +82,18 @@ export default function NotificacionesPage() {
           </p>
         </div>
         {sinLeerEnPagina.length > 0 && (
-          <button
-            type="button"
-            className={styles.secundario}
-            onClick={() => marcar(sinLeerEnPagina.map((n) => n.id))}
-          >
-            Marcar esta página como leída
-          </button>
+          <div className={styles.acciones}>
+            <button
+              type="button"
+              className={styles.secundario}
+              onClick={() => marcar(sinLeerEnPagina.map((n) => n.id))}
+            >
+              Marcar esta página como leída
+            </button>
+            <button type="button" className={styles.secundario} onClick={marcarTodas}>
+              Marcar todas como leídas
+            </button>
+          </div>
         )}
       </div>
 

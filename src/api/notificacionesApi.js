@@ -13,6 +13,10 @@ import { http } from "./http.js";
 export const listarNotificaciones = (filtros = {}, opciones) =>
   http.get("/notificaciones", { ...opciones, query: filtros });
 
+/** PATCH /notificaciones/leidas — marca todas las del usuario como leídas. Devuelve `{ marcadas }`. */
+export const marcarTodasLeidas = (opciones) =>
+  http.patch("/notificaciones/leidas", undefined, opciones);
+
 /** PATCH /notificaciones/{id}/leida — marca una notificación como leída. */
 export const marcarNotificacionLeida = (id, opciones) =>
   http.patch(`/notificaciones/${id}/leida`, undefined, opciones);

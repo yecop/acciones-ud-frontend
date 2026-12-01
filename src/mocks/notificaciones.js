@@ -138,6 +138,17 @@ export function crearHandlersNotificaciones({ db, error, protegido, pagina, conS
     ),
 
     rest.patch(
+      `${RAIZ}/notificaciones/leidas`,
+      ruta(({ usuario }) => {
+        const sinLeer = propias(usuario).filter((n) => !n.leida);
+        sinLeer.forEach((n) => {
+          n.leida = true;
+        });
+        return HttpResponse.json({ marcadas: sinLeer.length });
+      })
+    ),
+
+    rest.patch(
       `${RAIZ}/notificaciones/:id/leida`,
       ruta(async ({ request, usuario, params }) => {
         // Una notificación ajena responde 404, igual que las órdenes.

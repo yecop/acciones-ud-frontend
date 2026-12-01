@@ -198,3 +198,9 @@
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+}

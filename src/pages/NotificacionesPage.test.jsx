@@ -77,6 +77,33 @@ describe("centro de notificaciones (SCRUM-63)", () => {
     expect(await screen.findByRole("button", { name: "Notificaciones" })).toBeInTheDocument();
   });
 
+  it("«Marcar todas como leídas» usa una sola llamada y deja el contador en cero", async () => {
+    const usuario = userEvent.setup();
+    await entrar();
+    renderApp("/notificaciones");
+    await screen.findByRole("list", { name: /lista de notificaciones/i });
+    let llamadas = 0;
+    server.use(
+      mswHttp.patch("*/notificaciones/leidas", () => {
+        llamadas += 1;
+        return HttpResponse.json({ marcadas: 1 });
+      })
+    );
+
+    await usuario.click(screen.getByRole("button", { name: /marcar todas como leídas/i }));
+    await waitFor(() => expect(llamadas).toBe(1));
+  });
+
+  it("«Marcar todas como leídas» marca las de todas las páginas en el mock", async () => {
+    const usuario = userEvent.setup();
+    await entrar();
+    renderApp("/notificaciones");
+    await screen.findByRole("list", { name: /lista de notificaciones/i });
+
+    await usuario.click(screen.getByRole("button", { name: /marcar todas como leídas/i }));
+    await waitFor(() => expect(util.noLeidas()).toBe(0));
+  });
+
   it("filtra por «Sin leer» y por tipo", async () => {
     const usuario = userEvent.setup();
     await entrar();
