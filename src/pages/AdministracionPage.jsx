@@ -207,7 +207,7 @@ function validarCaso(datos) {
   return { motivo, referenciaCaso };
 }
 
-function CamposCaso({ referencia }) {
+function CamposCaso() {
   return (
     <>
       <label className={styles.campo}>
@@ -216,7 +216,7 @@ function CamposCaso({ referencia }) {
       </label>
       <label className={styles.campo}>
         Referencia de caso
-        <input name="referenciaCaso" defaultValue={referencia} required />
+        <input name="referenciaCaso" required />
       </label>
     </>
   );
@@ -297,15 +297,18 @@ function Restricciones({ restricciones, mercados, actualizar }) {
           nombre="Levantar restricción"
           accion="Confirmar levantamiento"
           texto="Restricción levantada."
-          validar={validarCaso}
-          guardar={(datos) => api.levantarRestriccion(id, datos)}
+          validar={() => seleccionada}
+          guardar={(restriccion) => api.levantarRestriccion(restriccion)}
           onGuardado={(guardado) => {
             actualizar((lista) => actualizarElemento(lista, guardado));
             setAviso("Restricción levantada.");
           }}
         >
           <h3>Levantar restricción de {seleccionada.mercado}</h3>
-          <CamposCaso referencia={seleccionada.referenciaCaso} />
+          <p className={styles.ayuda}>
+            La restricción queda en el histórico como levantada. El evento de auditoría registra
+            quién la levantó.
+          </p>
         </Formulario>
       )}
     </>
@@ -332,6 +335,11 @@ function validarReparto(datos) {
 function EditorUsuario({ usuario, actualizar }) {
   const [rol, setRol] = useState(usuario.rol);
   const [certificado, setCertificado] = useState(Boolean(usuario.certificado));
+  // El backend no devuelve la licencia: solo se pide cuando hay que enviar la certificación,
+  // es decir, al volverlo comisionista o al cambiar si está certificado.
+  const certificar =
+    rol === "COMISIONISTA" &&
+    (usuario.rol !== "COMISIONISTA" || certificado !== Boolean(usuario.certificado));
   return (
     <Formulario
       nombre="Editar usuario"
@@ -340,13 +348,21 @@ function EditorUsuario({ usuario, actualizar }) {
       validar={(datos) => {
         const nuevoRol = datos.get("rol");
         if (!Object.hasOwn(roles, nuevoRol)) throw new Error("Selecciona un rol válido.");
-        const certifica = nuevoRol === "COMISIONISTA" && datos.has("certificado");
+        if (nuevoRol === "COMISIONISTA" && usuario.rol !== "COMISIONISTA" && !certificado) {
+          throw new Error("Para asignar el rol Comisionista primero marca la certificación.");
+        }
         const numeroLicencia = (datos.get("numeroLicencia") ?? "").trim();
         const entidadCertificadora = (datos.get("entidadCertificadora") ?? "").trim();
-        if (nuevoRol === "COMISIONISTA" && (!numeroLicencia || !entidadCertificadora)) {
+        if (certificar && (!numeroLicencia || !entidadCertificadora)) {
           throw new Error("Indica el número de licencia y la entidad certificadora.");
         }
-        return { rol: nuevoRol, certificado: certifica, numeroLicencia, entidadCertificadora };
+        return {
+          rol: nuevoRol,
+          certificar,
+          certificado: nuevoRol === "COMISIONISTA" && certificado,
+          numeroLicencia,
+          entidadCertificadora,
+        };
       }}
       guardar={(datos) => api.actualizarUsuario(usuario.id, datos)}
       onGuardado={(guardado) => actualizar((lista) => actualizarElemento(lista, guardado))}
@@ -362,23 +378,25 @@ function EditorUsuario({ usuario, actualizar }) {
         </select>
       </label>
       {rol === "COMISIONISTA" && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            name="certificado"
+            checked={certificado}
+            onChange={(evento) => setCertificado(evento.target.checked)}
+          />{" "}
+          Comisionista certificado
+        </label>
+      )}
+      {certificar && (
         <>
-          <label className={styles.checkbox}>
-            <input
-              type="checkbox"
-              name="certificado"
-              checked={certificado}
-              onChange={(evento) => setCertificado(evento.target.checked)}
-            />{" "}
-            Comisionista certificado
-          </label>
           <label className={styles.campo}>
             Número de licencia
-            <input name="numeroLicencia" defaultValue={usuario.numeroLicencia} />
+            <input name="numeroLicencia" />
           </label>
           <label className={styles.campo}>
             Entidad certificadora
-            <input name="entidadCertificadora" defaultValue={usuario.entidadCertificadora} />
+            <input name="entidadCertificadora" />
           </label>
           <p className={styles.ayuda}>La certificación vale un año desde hoy.</p>
         </>

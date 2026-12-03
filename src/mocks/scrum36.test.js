@@ -90,6 +90,7 @@ it("protege administración y auditoría y registra los cambios con trazabilidad
   const comisionista = usuarios.find(({ rol }) => rol === "COMISIONISTA");
   const certificado = await gestion.actualizarUsuario(comisionista.id, {
     rol: "COMISIONISTA",
+    certificar: true,
     certificado: false,
     numeroLicencia: "LIC-1",
     entidadCertificadora: "AMV",
@@ -98,6 +99,7 @@ it("protege administración y auditoría y registra los cambios con trazabilidad
   await expect(
     gestion.actualizarUsuario(usuarios[0].id, {
       rol: "COMISIONISTA",
+      certificar: true,
       certificado: false,
       numeroLicencia: "LIC-2",
       entidadCertificadora: "AMV",
@@ -117,22 +119,47 @@ it("protege administración y auditoría y registra los cambios con trazabilidad
   await expect(
     gestion.actualizarParametros({ porcentajePlataforma: 120, porcentajeComisionista: -20 })
   ).rejects.toMatchObject({ codigo: "VALIDACION_FALLIDA" });
+  // Si falla el segundo parámetro, el primero vuelve a su valor anterior.
+  await expect(
+    gestion.actualizarParametros({ porcentajePlataforma: 65, porcentajeComisionista: -20 })
+  ).rejects.toMatchObject({ codigo: "VALIDACION_FALLIDA" });
+  expect(await gestion.obtenerParametros()).toEqual({
+    porcentajePlataforma: 60,
+    porcentajeComisionista: 40,
+  });
   await gestion.actualizarParametros({ porcentajePlataforma: 65, porcentajeComisionista: 35 });
   await expect(gestion.listarEventos()).rejects.toMatchObject({ status: 403 });
-  await abrirSesion("legal");
-  await expect(gestion.listarUsuarios()).rejects.toMatchObject({ status: 403 });
+  await expect(
+    gestion.crearRestriccion({
+      mercado: mercado.codigo,
+      motivo: "x".repeat(195),
+      referenciaCaso: "C",
+    })
+  ).rejects.toThrow(/no pueden pasar/);
   const restriccion = await gestion.crearRestriccion({
     mercado: mercado.codigo,
     motivo: "Revisión demo",
     referenciaCaso: "CASO-1",
   });
+  expect(await gestion.listarRestricciones()).toContainEqual({
+    id: restriccion.id,
+    mercado: mercado.codigo,
+    motivo: "Revisión demo",
+    referenciaCaso: "CASO-1",
+    activa: true,
+  });
+  await abrirSesion("legal");
+  await expect(gestion.listarUsuarios()).rejects.toMatchObject({ status: 403 });
   expect(await gestion.listarRestricciones()).toContainEqual(
     expect.objectContaining({ id: restriccion.id, activa: true })
   );
-  await gestion.levantarRestriccion(restriccion.id, {
-    motivo: "Cierre demo",
-    referenciaCaso: "CASO-1",
-  });
+  await expect(gestion.levantarRestriccion(restriccion)).rejects.toMatchObject({ status: 403 });
+  await expect(
+    gestion.crearRestriccion({ mercado: mercado.codigo, motivo: "Legal", referenciaCaso: "C-2" })
+  ).rejects.toMatchObject({ status: 403 });
+  await abrirSesion("admin");
+  await gestion.levantarRestriccion(restriccion);
+  await abrirSesion("legal");
   expect(await gestion.listarEventos({ referenciaId: restriccion.id })).toMatchObject({
     contenido: [
       { tipo: "RESTRICCION_LEVANTADA", traceId: expect.any(String) },

@@ -53,10 +53,13 @@ export async function listarUsuarios(opciones) {
   return usuarios.map((usuario) => ({ ...usuario, rol: rolUi(usuario.rol) }));
 }
 
-/** Certifica (si corresponde) y asigna el rol: el backend exige la certificación antes del rol. */
+/**
+ * Certifica (solo si `datos.certificar`) y asigna el rol: el backend exige la certificación antes
+ * del rol. La certificación no se vuelve a enviar en cada guardado para no reiniciar su vigencia.
+ */
 export async function actualizarUsuario(id, datos, opciones) {
   const ruta = enc(id);
-  if (datos.rol === "COMISIONISTA") {
+  if (datos.certificar) {
     await http.put(
       `/admin/comisionistas/${ruta}/certificacion`,
       {
@@ -82,17 +85,24 @@ export async function obtenerParametros(opciones) {
   };
 }
 
+const guardarParametro = (clave, valor, opciones) =>
+  http.put(`/admin/parametros/${clave}`, { valor: porcentaje(valor) }, opciones);
+
+/**
+ * El backend guarda cada parámetro por separado. Si falla el segundo, se devuelve el primero a
+ * su valor anterior para no dejar un reparto que no sume 100 %.
+ */
 export async function actualizarParametros(datos, opciones) {
-  await http.put(
-    `/admin/parametros/${CLAVE_PLATAFORMA}`,
-    { valor: porcentaje(datos.porcentajePlataforma) },
-    opciones
-  );
-  await http.put(
-    `/admin/parametros/${CLAVE_COMISIONISTA}`,
-    { valor: porcentaje(datos.porcentajeComisionista) },
-    opciones
-  );
+  const anterior = await obtenerParametros(opciones);
+  await guardarParametro(CLAVE_PLATAFORMA, datos.porcentajePlataforma, opciones);
+  try {
+    await guardarParametro(CLAVE_COMISIONISTA, datos.porcentajeComisionista, opciones);
+  } catch (error) {
+    if (Number.isFinite(anterior.porcentajePlataforma)) {
+      await guardarParametro(CLAVE_PLATAFORMA, anterior.porcentajePlataforma).catch(() => {});
+    }
+    throw error;
+  }
   return {
     porcentajePlataforma: datos.porcentajePlataforma,
     porcentajeComisionista: datos.porcentajeComisionista,
@@ -110,35 +120,34 @@ export async function listarRestricciones(opciones) {
   });
 }
 
-/** El backend guarda solo el motivo: la referencia del caso viaja dentro de él. */
+const MAX_MOTIVO = 200;
+
+/**
+ * El backend guarda solo el motivo: la referencia del caso viaja dentro de él. El id sale de la
+ * respuesta del alta (`entidadId`).
+ */
 export async function crearRestriccion({ mercado, motivo, referenciaCaso }, opciones) {
-  const texto = `${motivo} (Caso ${referenciaCaso})`.slice(0, 200);
-  await http.post(
+  const texto = `${motivo} (Caso ${referenciaCaso})`;
+  if (texto.length > MAX_MOTIVO) {
+    throw new Error(
+      `El motivo y la referencia del caso juntos no pueden pasar de ${MAX_MOTIVO - 8} caracteres.`
+    );
+  }
+  const { entidadId } = await http.post(
     `/admin/mercados/${enc(mercado)}/restricciones`,
     { motivo: texto, iniciaEn: new Date().toISOString(), terminaEn: null },
     opciones
   );
-  const lista = await listarRestricciones(opciones);
-  const creada = lista.find(
-    (item) =>
-      item.activa &&
-      item.mercado === mercado &&
-      item.motivo === motivo &&
-      item.referenciaCaso === referenciaCaso
-  );
-  return (
-    creada ?? { id: `${mercado}-${Date.now()}`, mercado, motivo, referenciaCaso, activa: true }
-  );
+  return { id: entidadId, mercado, motivo, referenciaCaso, activa: true };
 }
 
-export async function levantarRestriccion(id, { motivo }, opciones) {
-  const restriccion = (await listarRestricciones(opciones)).find((item) => item.id === id);
-  if (!restriccion) throw new Error("La restricción ya no existe.");
+/** El backend solo desactiva la restricción: no guarda un motivo de levantamiento. */
+export async function levantarRestriccion(restriccion, opciones) {
   await http.delete(
-    `/admin/mercados/${enc(restriccion.mercado)}/restricciones/${enc(id)}`,
+    `/admin/mercados/${enc(restriccion.mercado)}/restricciones/${enc(restriccion.id)}`,
     opciones
   );
-  return { ...restriccion, activa: false, motivoLevantamiento: motivo };
+  return { ...restriccion, activa: false };
 }
 
 export const listarEventos = (query, opciones) =>

@@ -242,13 +242,16 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
     ),
     rest.post(
       `${raiz}/admin/mercados/:codigo/restricciones`,
-      protegido([ADM, LEG], async (ctx) => {
+      protegido([ADM], async (ctx) => {
         const { request, params } = ctx;
         const mercado = estado().mercados.find(({ codigo }) => codigo === params.codigo);
         if (!mercado) return noEncontrado(request);
         const datos = await leerCuerpo(request);
         if (typeof datos.motivo !== "string" || !datos.motivo.trim()) {
           return invalidar(request, "motivo", "El motivo es obligatorio");
+        }
+        if (datos.motivo.trim().length > 200) {
+          return invalidar(request, "motivo", "El motivo no puede superar 200 caracteres");
         }
         if (!Number.isFinite(Date.parse(datos.iniciaEn))) {
           return invalidar(request, "iniciaEn", "Indica una fecha de inicio válida.");
@@ -261,12 +264,15 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
         };
         estado().restricciones.unshift(restriccion);
         registrar(ctx, "RESTRICCION_CREADA", restriccion.id);
-        return HttpResponse.json({ codigo: mercado.codigo, restriccion }, { status: 201 });
+        return HttpResponse.json(
+          { codigo: mercado.codigo, operacion: "RESTRICCION_ALTA", entidadId: restriccion.id },
+          { status: 201 }
+        );
       })
     ),
     rest.delete(
       `${raiz}/admin/mercados/:codigo/restricciones/:id`,
-      protegido([ADM, LEG], (ctx) => {
+      protegido([ADM], (ctx) => {
         const restriccion = estado().restricciones.find(
           ({ id, mercado }) => id === ctx.params.id && mercado === ctx.params.codigo
         );
@@ -275,7 +281,11 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
           restriccion.activa = false;
           registrar(ctx, "RESTRICCION_LEVANTADA", restriccion.id);
         }
-        return HttpResponse.json({ codigo: restriccion.mercado, restriccion });
+        return HttpResponse.json({
+          codigo: restriccion.mercado,
+          operacion: "RESTRICCION_BAJA",
+          entidadId: restriccion.id,
+        });
       })
     ),
     rest.get(

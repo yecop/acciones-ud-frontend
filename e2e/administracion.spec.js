@@ -68,7 +68,7 @@ test("gestiona horarios, restricciones, roles y certificación", async ({ page }
   await expect(restriccion.getByRole("status")).toHaveText("Restricción creada.");
   await page.getByRole("button", { name: "Levantar restricción de NYSE" }).click();
   const levantar = page.getByRole("form", { name: "Levantar restricción" });
-  await levantar.getByLabel("Motivo").fill("Revisión terminada");
+  await expect(levantar.getByLabel("Motivo")).toHaveCount(0);
   await levantar.getByRole("button", { name: "Confirmar levantamiento" }).click();
   await expect(page.getByText("Restricción levantada.", { exact: true })).toBeVisible();
   await expect(page.getByText("NYSE · Levantada", { exact: true })).toBeVisible();
@@ -78,6 +78,8 @@ test("gestiona horarios, restricciones, roles y certificación", async ({ page }
   const rol = usuarios.getByRole("combobox", { name: "Rol", exact: true });
   await usuario.selectOption({ label: "Laura" });
   await rol.selectOption("COMISIONISTA");
+  await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
+  await expect(usuarios.getByRole("alert")).toContainText("primero marca la certificación");
   await usuarios.getByRole("checkbox", { name: "Comisionista certificado" }).check();
   await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
   await expect(usuarios.getByRole("alert")).toContainText("número de licencia");
@@ -89,6 +91,10 @@ test("gestiona horarios, restricciones, roles y certificación", async ({ page }
   await usuario.selectOption({ label: "Laura" });
   await expect(rol).toHaveValue("COMISIONISTA");
   await expect(usuarios.getByRole("checkbox")).toBeChecked();
+  // Guardar de nuevo sin cambiar la certificación no pide la licencia ni la renueva.
+  await expect(usuarios.getByLabel("Número de licencia")).toHaveCount(0);
+  await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
+  await expect(usuarios.getByRole("status")).toHaveText("Usuario actualizado.");
 });
 
 test("una cuenta inversionista no puede abrir administración por URL", async ({ page }) => {
