@@ -3,6 +3,7 @@ import { listarReportes, obtenerDashboardEmpresarial } from "../api/gestionApi.j
 import { useAuth } from "../auth/AuthContext.jsx";
 import { ETIQUETA_ROL, ROLES } from "../auth/roles.js";
 import { descargarCsv } from "../utils/descargarCsv.js";
+import { mensajeConsulta } from "../utils/errores.js";
 import styles from "./ReportesPage.module.css";
 
 const periodoInicial = { desde: "", hasta: "" };
@@ -35,7 +36,7 @@ function SeccionDatos({ id, titulo, consulta, cargar, children }) {
           setResultado({
             consulta,
             intento,
-            error: error.mensajeUsuario ?? "No pudimos cargar los datos.",
+            error: mensajeConsulta(error, "No pudimos cargar los datos."),
           });
         }
       });

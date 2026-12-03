@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as api from "../api/gestionApi.js";
+import { mensajeConsulta } from "../utils/errores.js";
 import styles from "./AdministracionPage.module.css";
 
 const roles = {
@@ -30,7 +31,13 @@ function Seccion({ id, titulo, cargar, children }) {
         if (!controller.signal.aborted) setResultado({ datos });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setResultado({ error: mensajeError(error) });
+        if (!controller.signal.aborted) {
+          setResultado({
+            error: [404, 405, 501].includes(error.status)
+              ? mensajeConsulta(error)
+              : mensajeError(error),
+          });
+        }
       });
     return () => controller.abort();
   }, [cargar, intento]);
@@ -186,7 +193,7 @@ function Horarios({ mercados, actualizar }) {
           />
         </label>
         <p className={styles.ayuda} id="feriados-ayuda">
-          Escribe una fecha por línea en formato AAAA-MM-DD.
+          Escribe una fecha por línea en formato AAAA-MM-DD. Se suman a los feriados ya registrados.
         </p>
       </Formulario>
     </>
@@ -200,7 +207,7 @@ function validarCaso(datos) {
   return { motivo, referenciaCaso };
 }
 
-function CamposCaso({ referencia }) {
+function CamposCaso() {
   return (
     <>
       <label className={styles.campo}>
@@ -209,7 +216,7 @@ function CamposCaso({ referencia }) {
       </label>
       <label className={styles.campo}>
         Referencia de caso
-        <input name="referenciaCaso" defaultValue={referencia} required />
+        <input name="referenciaCaso" required />
       </label>
     </>
   );
@@ -265,7 +272,8 @@ function Restricciones({ restricciones, mercados, actualizar }) {
                 {item.mercado} · {item.activa ? "Activa" : "Levantada"}
               </strong>
               <p>
-                {item.motivo} · {item.referenciaCaso}
+                {item.motivo}
+                {item.referenciaCaso ? ` · ${item.referenciaCaso}` : ""}
               </p>
               {item.activa && (
                 <button
@@ -289,15 +297,18 @@ function Restricciones({ restricciones, mercados, actualizar }) {
           nombre="Levantar restricción"
           accion="Confirmar levantamiento"
           texto="Restricción levantada."
-          validar={validarCaso}
-          guardar={(datos) => api.levantarRestriccion(id, datos)}
+          validar={() => seleccionada}
+          guardar={(restriccion) => api.levantarRestriccion(restriccion)}
           onGuardado={(guardado) => {
             actualizar((lista) => actualizarElemento(lista, guardado));
             setAviso("Restricción levantada.");
           }}
         >
           <h3>Levantar restricción de {seleccionada.mercado}</h3>
-          <CamposCaso referencia={seleccionada.referenciaCaso} />
+          <p className={styles.ayuda}>
+            La restricción queda en el histórico como levantada. El evento de auditoría registra
+            quién la levantó.
+          </p>
         </Formulario>
       )}
     </>
@@ -323,6 +334,12 @@ function validarReparto(datos) {
 
 function EditorUsuario({ usuario, actualizar }) {
   const [rol, setRol] = useState(usuario.rol);
+  const [certificado, setCertificado] = useState(Boolean(usuario.certificado));
+  // El backend no devuelve la licencia: solo se pide cuando hay que enviar la certificación,
+  // es decir, al volverlo comisionista o al cambiar si está certificado.
+  const certificar =
+    rol === "COMISIONISTA" &&
+    (usuario.rol !== "COMISIONISTA" || certificado !== Boolean(usuario.certificado));
   return (
     <Formulario
       nombre="Editar usuario"
@@ -331,9 +348,20 @@ function EditorUsuario({ usuario, actualizar }) {
       validar={(datos) => {
         const nuevoRol = datos.get("rol");
         if (!Object.hasOwn(roles, nuevoRol)) throw new Error("Selecciona un rol válido.");
+        if (nuevoRol === "COMISIONISTA" && usuario.rol !== "COMISIONISTA" && !certificado) {
+          throw new Error("Para asignar el rol Comisionista primero marca la certificación.");
+        }
+        const numeroLicencia = (datos.get("numeroLicencia") ?? "").trim();
+        const entidadCertificadora = (datos.get("entidadCertificadora") ?? "").trim();
+        if (certificar && (!numeroLicencia || !entidadCertificadora)) {
+          throw new Error("Indica el número de licencia y la entidad certificadora.");
+        }
         return {
           rol: nuevoRol,
-          certificado: nuevoRol === "COMISIONISTA" && datos.has("certificado"),
+          certificar,
+          certificado: nuevoRol === "COMISIONISTA" && certificado,
+          numeroLicencia,
+          entidadCertificadora,
         };
       }}
       guardar={(datos) => api.actualizarUsuario(usuario.id, datos)}
@@ -351,9 +379,27 @@ function EditorUsuario({ usuario, actualizar }) {
       </label>
       {rol === "COMISIONISTA" && (
         <label className={styles.checkbox}>
-          <input type="checkbox" name="certificado" defaultChecked={usuario.certificado} />{" "}
+          <input
+            type="checkbox"
+            name="certificado"
+            checked={certificado}
+            onChange={(evento) => setCertificado(evento.target.checked)}
+          />{" "}
           Comisionista certificado
         </label>
+      )}
+      {certificar && (
+        <>
+          <label className={styles.campo}>
+            Número de licencia
+            <input name="numeroLicencia" />
+          </label>
+          <label className={styles.campo}>
+            Entidad certificadora
+            <input name="entidadCertificadora" />
+          </label>
+          <p className={styles.ayuda}>La certificación vale un año desde hoy.</p>
+        </>
       )}
     </Formulario>
   );
