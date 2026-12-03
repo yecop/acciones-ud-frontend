@@ -252,10 +252,10 @@ describe("pantalla Operar (SCRUM-61)", () => {
     expect(await screen.findByRole("region", { name: /tabla de órdenes/i })).toBeInTheDocument();
   });
 
-  it("un comisionista ve un aviso en vez del formulario", async () => {
+  it("un comisionista no entra a Operar: sus órdenes salen de las propuestas", async () => {
     await entrar("carlos@correo.com", "COM");
     renderApp("/operar");
-    expect(await screen.findByText(/se proponen y se firman/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /no tienes acceso/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ejecutar Orden" })).not.toBeInTheDocument();
   });
 });

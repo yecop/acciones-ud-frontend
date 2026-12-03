@@ -110,7 +110,10 @@ it("protege administración y auditoría y registra los cambios con trazabilidad
     horaCierre: "17:00",
     feriados: ["2026-12-25"],
   });
-  expect(horario).toMatchObject({ horaCierre: "17:00", feriados: ["2026-12-25"] });
+  expect(horario).toMatchObject({
+    horaCierre: "17:00",
+    feriados: [{ fecha: "2026-12-25", descripcion: "Feriado" }],
+  });
   expect(
     (await gestion.listarHorarios()).find(({ codigo }) => codigo === mercado.codigo)
   ).toMatchObject({

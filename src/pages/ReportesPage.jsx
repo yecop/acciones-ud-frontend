@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { listarReportes, obtenerDashboardEmpresarial } from "../api/gestionApi.js";
+import {
+  listarReportes,
+  obtenerDashboardEmpresarial,
+  reportesDeComisionista,
+  reportesDeUsuario,
+} from "../api/gestionApi.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { ETIQUETA_ROL, ROLES } from "../auth/roles.js";
 import { descargarCsv } from "../utils/descargarCsv.js";
@@ -263,7 +268,13 @@ export default function ReportesPage() {
         id="reportes-titulo"
         titulo="Reportes disponibles"
         consulta={consulta}
-        cargar={listarReportes}
+        cargar={
+          rol === ROLES.INV
+            ? reportesDeUsuario
+            : rol === ROLES.COM
+              ? reportesDeComisionista
+              : listarReportes
+        }
       >
         {(reportes) => <ListadoReportes reportes={reportes} />}
       </SeccionDatos>

@@ -185,18 +185,61 @@ function Horarios({ mercados, actualizar }) {
         </div>
         <label className={styles.campo}>
           Feriados
-          <textarea
-            name="feriados"
-            rows={3}
-            defaultValue={mercado.feriados?.join("\n")}
-            aria-describedby="feriados-ayuda"
-          />
+          <textarea name="feriados" rows={3} aria-describedby="feriados-ayuda" />
         </label>
         <p className={styles.ayuda} id="feriados-ayuda">
           Escribe una fecha por línea en formato AAAA-MM-DD. Se suman a los feriados ya registrados.
         </p>
       </Formulario>
+      <FeriadosRegistrados mercado={mercado} actualizar={actualizar} />
     </>
+  );
+}
+
+function FeriadosRegistrados({ mercado, actualizar }) {
+  const [error, setError] = useState("");
+  const [quitando, setQuitando] = useState(null);
+  const feriados = mercado.feriados ?? [];
+  async function quitar(fecha) {
+    setError("");
+    setQuitando(fecha);
+    try {
+      const guardado = await api.eliminarFeriado(mercado.codigo, fecha);
+      actualizar((lista) => actualizarElemento(lista, guardado, "codigo"));
+    } catch (fallo) {
+      setError(mensajeError(fallo));
+    } finally {
+      setQuitando(null);
+    }
+  }
+  return (
+    <div role="group" aria-label={`Feriados registrados de ${mercado.codigo}`}>
+      <h3>Feriados registrados</h3>
+      {feriados.length === 0 ? (
+        <p className={styles.ayuda}>No hay feriados registrados para {mercado.codigo}.</p>
+      ) : (
+        <ul>
+          {feriados.map(({ fecha, descripcion }) => (
+            <li key={fecha}>
+              <time dateTime={fecha}>{fecha}</time> · {descripcion}{" "}
+              <button
+                type="button"
+                onClick={() => quitar(fecha)}
+                disabled={quitando !== null}
+                aria-label={`Quitar feriado ${fecha}`}
+              >
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -405,6 +448,15 @@ function EditorUsuario({ usuario, actualizar }) {
   );
 }
 
+function descripcionCertificacion(c) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  let estado = c.certificadoHasta ? `vigente hasta ${c.certificadoHasta}` : "sin vencimiento";
+  if (!c.activo) estado = "inactiva";
+  else if (c.certificadoHasta && c.certificadoHasta < hoy)
+    estado = `vencida el ${c.certificadoHasta}`;
+  return `Licencia ${c.numeroLicencia} · ${c.entidadCertificadora} · ${estado}`;
+}
+
 function Usuarios({ usuarios, actualizar }) {
   const [id, setId] = useState(usuarios[0]?.id);
   const usuario = usuarios.find((item) => item.id === id);
@@ -416,11 +468,23 @@ function Usuarios({ usuarios, actualizar }) {
         <select value={id} onChange={(evento) => setId(evento.target.value)}>
           {usuarios.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.nombre}
+              {[item.nombre, item.correo, roles[item.rol] ?? item.rol].filter(Boolean).join(" · ")}
             </option>
           ))}
         </select>
       </label>
+      <dl className={styles.ayuda} aria-label="Datos del usuario">
+        <dt>Correo</dt>
+        <dd>{usuario.correo ?? "—"}</dd>
+        <dt>Rol actual</dt>
+        <dd>{roles[usuario.rol] ?? usuario.rol}</dd>
+        {usuario.certificacion && (
+          <>
+            <dt>Certificación</dt>
+            <dd>{descripcionCertificacion(usuario.certificacion)}</dd>
+          </>
+        )}
+      </dl>
       <EditorUsuario key={id} usuario={usuario} actualizar={actualizar} />
     </>
   );

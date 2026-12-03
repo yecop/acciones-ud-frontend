@@ -166,17 +166,11 @@ it("un fallo de carga impide guardar la sección fallida y ofrece reintentar", a
   expect(await screen.findByRole("button", { name: "Guardar preferencias" })).toBeEnabled();
 });
 
-it("el comisionista puede editar datos básicos sin pedir preferencias de inversionista", async () => {
-  const obtener = vi.fn();
-  server.events.on("request:start", ({ request }) => {
-    if (request.url.endsWith("/perfil/preferencias")) obtener();
-  });
+it("el perfil es del inversionista: el comisionista no entra (el backend le respondería 403)", async () => {
   sesion("COM");
   renderApp("/perfil");
-  expect(await screen.findByLabelText("Nombre completo")).toHaveValue("Carlos");
-  expect(screen.queryByRole("form", { name: "Preferencias" })).not.toBeInTheDocument();
-  expect(obtener).not.toHaveBeenCalled();
-  server.events.removeAllListeners("request:start");
+  expect(await screen.findByRole("heading", { name: /no tienes acceso/i })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Nombre completo")).not.toBeInTheDocument();
 });
 
 it("bloquea envíos simultáneos mientras guarda", async () => {

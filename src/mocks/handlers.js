@@ -428,7 +428,13 @@ export const handlers = [
 
   rest.post(
     `${RAIZ}/auth/logout`,
-    protegido(null, ({ request }) => {
+    protegido(null, async ({ request }) => {
+      // Como el backend: el refresh token es obligatorio para revocarlo.
+      const { refreshToken } = await leerCuerpo(request);
+      if (!refreshToken)
+        return error(request, 400, "VALIDACION_FALLIDA", "Datos inválidos.", {
+          detalles: [{ campo: "refreshToken", problema: "es obligatorio" }],
+        });
       db.tokensAcceso.delete(request.headers.get("Authorization").slice(7));
       return sinContenido();
     })
@@ -563,7 +569,12 @@ export const handlers = [
     `${RAIZ}/mercados`,
     protegido(null, () =>
       HttpResponse.json(
-        db.gestion ? db.gestion.mercados.map(({ feriados, ...mercado }) => mercado) : MERCADOS
+        db.gestion
+          ? db.gestion.mercados.map(({ feriados, ...mercado }) => ({
+              ...mercado,
+              feriados: feriados.map((fecha) => ({ fecha, descripcion: "Feriado" })),
+            }))
+          : MERCADOS
       )
     )
   ),

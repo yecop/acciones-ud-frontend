@@ -29,7 +29,7 @@ export const listarHorarios = async (opciones) =>
     ...mercado,
     horaApertura: aHora(mercado.horaApertura),
     horaCierre: aHora(mercado.horaCierre),
-    feriados: [],
+    feriados: mercado.feriados ?? [], // [{ fecha, descripcion }] registrados en el backend
   }));
 
 /** Guarda el horario y agrega los feriados indicados (el backend no los lista ni los reemplaza). */
@@ -45,12 +45,27 @@ export async function actualizarHorario(codigo, datos, opciones) {
   for (const fecha of feriados) {
     await http.post(`${base}/feriados`, { fecha, descripcion: "Feriado" }, opciones);
   }
-  return { ...mercado, codigo, horaApertura, horaCierre, feriados };
+  return (await listarHorarios(opciones)).find((item) => item.codigo === codigo);
 }
 
+/** DELETE /admin/mercados/{codigo}/feriados/{fecha} — devuelve el mercado actualizado. */
+export async function eliminarFeriado(codigo, fecha, opciones) {
+  await http.delete(`/admin/mercados/${enc(codigo)}/feriados/${enc(fecha)}`, opciones);
+  return (await listarHorarios(opciones)).find((item) => item.codigo === codigo);
+}
+
+/** Usuarios con su correo y, si es comisionista, los datos de su certificación. */
 export async function listarUsuarios(opciones) {
-  const usuarios = await http.get("/admin/usuarios", opciones);
-  return usuarios.map((usuario) => ({ ...usuario, rol: rolUi(usuario.rol) }));
+  const [usuarios, certificaciones] = await Promise.all([
+    http.get("/admin/usuarios", opciones),
+    http.get("/admin/comisionistas", opciones),
+  ]);
+  const porUsuario = new Map((certificaciones ?? []).map((c) => [c.usuarioId, c]));
+  return usuarios.map((usuario) => ({
+    ...usuario,
+    rol: rolUi(usuario.rol),
+    certificacion: porUsuario.get(usuario.id) ?? null,
+  }));
 }
 
 /**
@@ -155,5 +170,49 @@ export const listarEventos = (query, opciones) =>
 export const obtenerTrazabilidad = (id, opciones) =>
   http.get(`/auditoria/ordenes/${encodeURIComponent(id)}/historial`, opciones);
 export const listarReportes = (query, opciones) => http.get("/reportes", { ...opciones, query });
+
+// El backend pide el periodo como instantes ISO con zona; la pantalla usa fechas AAAA-MM-DD.
+const instante = (fecha, finDelDia) =>
+  fecha ? `${fecha}T${finDelDia ? "23:59:59" : "00:00:00"}Z` : null;
+const periodoReporte = ({ desde, hasta } = {}) => ({
+  desde: instante(desde, false) ?? "2000-01-01T00:00:00Z",
+  hasta: instante(hasta, true) ?? new Date().toISOString(),
+  tamano: 50,
+});
+
+/** Convierte las transacciones del reporte del backend en filas de la tabla de reportes. */
+function filasDeReporte(reporte, prefijo = "") {
+  return (reporte?.transacciones?.registros ?? []).map((t) => ({
+    id: t.id,
+    titulo: `${prefijo}${t.lado === "VENTA" ? "Venta" : "Compra"} de ${t.cantidad} ${t.ticker}`,
+    fecha: t.fecha,
+    moneda: "USD",
+    total: (Number(t.cantidad) * Number(t.precio)).toFixed(2),
+  }));
+}
+
+/** GET /reportes/usuario — operaciones del inversionista autenticado en el periodo. */
+export const reportesDeUsuario = async (query, opciones) =>
+  filasDeReporte(
+    await http.get("/reportes/usuario", { ...opciones, query: periodoReporte(query) })
+  );
+
+/** GET /reportes/comisionista — el backend lo da por cliente: se consulta cada cliente vigente. */
+export async function reportesDeComisionista(query, opciones) {
+  const clientes =
+    (await http.get("/clientes", { ...opciones, query: { tamano: 50 } }))?.contenido ?? [];
+  const filas = await Promise.all(
+    clientes.map(async (cliente) =>
+      filasDeReporte(
+        await http.get("/reportes/comisionista", {
+          ...opciones,
+          query: { ...periodoReporte(query), clienteId: cliente.id },
+        }),
+        `${cliente.nombre} · `
+      )
+    )
+  );
+  return filas.flat().sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
+}
 export const obtenerDashboardEmpresarial = (query, opciones) =>
   http.get("/reportes/dashboard", { ...opciones, query });

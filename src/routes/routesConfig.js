@@ -26,7 +26,8 @@ export const RUTAS_PROTEGIDAS = [
     id: "operar",
     path: "/operar",
     titulo: "Operar",
-    roles: [ROLES.INV, ROLES.COM],
+    // El comisionista opera por propuestas; /ordenes sin inversionistaId le responde 400.
+    roles: [ROLES.INV],
   },
   {
     id: "historial",
@@ -50,7 +51,8 @@ export const RUTAS_PROTEGIDAS = [
     id: "perfil",
     path: "/perfil",
     titulo: "Perfil",
-    roles: [ROLES.INV, ROLES.COM],
+    // El perfil y las preferencias son del inversionista (el backend responde 403 a otros roles).
+    roles: [ROLES.INV],
   },
   {
     id: "mi-comisionista",

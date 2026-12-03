@@ -108,7 +108,7 @@ export function AuthProvider({ children }) {
   /** Cierra la sesión: invalida el token en el backend y limpia el estado local. */
   const cerrarSesion = useCallback(async () => {
     try {
-      await authApi.cerrarSesion();
+      await authApi.cerrarSesion(session.getRefreshToken());
     } catch {
       /* aunque el backend falle, la sesión local se cierra */
     } finally {

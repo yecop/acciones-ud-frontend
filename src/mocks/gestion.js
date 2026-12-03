@@ -146,6 +146,23 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
       `${raiz}/admin/usuarios`,
       protegido([ADM], () => HttpResponse.json(estado().usuarios))
     ),
+    rest.get(
+      `${raiz}/admin/comisionistas`,
+      protegido([ADM], () =>
+        HttpResponse.json(
+          estado()
+            .usuarios.filter((u) => u.numeroLicencia)
+            .map((u) => ({
+              usuarioId: u.id,
+              numeroLicencia: u.numeroLicencia,
+              entidadCertificadora: u.entidadCertificadora,
+              certificadoDesde: u.certificadoDesde ?? null,
+              certificadoHasta: u.certificadoHasta ?? null,
+              activo: Boolean(u.certificado),
+            }))
+        )
+      )
+    ),
     rest.put(
       `${raiz}/admin/comisionistas/:id/certificacion`,
       protegido([ADM], async (ctx) => {
@@ -163,6 +180,8 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
         }
         Object.assign(usuario, {
           certificado: datos.activo,
+          certificadoDesde: datos.certificadoDesde ?? null,
+          certificadoHasta: datos.certificadoHasta ?? null,
           numeroLicencia: datos.numeroLicencia.trim(),
           entidadCertificadora: datos.entidadCertificadora.trim(),
         });
@@ -302,6 +321,33 @@ export function crearHandlersGestion({ raiz, db, protegido, error, leerCuerpo, p
           const reportes = [{ id: usuario.rol, titulo, fecha, moneda: "USD", total: "125.00" }];
           return HttpResponse.json(filtrarPeriodo(reportes, fechas));
         })
+      )
+    ),
+    // Misma forma que el backend (/reportes/usuario y /reportes/comisionista): solo lo que la
+    // pantalla usa, las transacciones del periodo.
+    ...[
+      [`${raiz}/reportes/usuario`, [INV]],
+      [`${raiz}/reportes/comisionista`, [COM]],
+    ].map(([ruta, roles]) =>
+      rest.get(
+        ruta,
+        protegido(roles, () =>
+          HttpResponse.json({
+            transacciones: {
+              totalRegistros: 1,
+              registros: [
+                {
+                  id: `tx-${roles[0]}`,
+                  fecha: new Date().toISOString(),
+                  ticker: "AAPL",
+                  lado: "COMPRA",
+                  cantidad: 1,
+                  precio: "125.00",
+                },
+              ],
+            },
+          })
+        )
       )
     ),
     rest.get(

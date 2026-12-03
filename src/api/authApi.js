@@ -26,5 +26,5 @@ export const verificarMfa = ({ mfaToken, codigo }) =>
 export const reenviarMfa = ({ mfaToken }) =>
   http.post("/auth/mfa/reenviar", { mfaToken }, { auth: false });
 
-/** POST /auth/logout */
-export const cerrarSesion = () => http.post("/auth/logout");
+/** POST /auth/logout — envía el refresh token para que el backend lo revoque (sin él responde 400). */
+export const cerrarSesion = (refreshToken) => http.post("/auth/logout", { refreshToken });

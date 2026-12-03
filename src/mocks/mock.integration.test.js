@@ -272,7 +272,8 @@ describe("mock · endpoints de la semana", () => {
 
   it("logout invalida el token", async () => {
     await abrirSesion();
-    await authApi.cerrarSesion();
+    await expect(authApi.cerrarSesion()).rejects.toMatchObject({ status: 400 });
+    await authApi.cerrarSesion(session.getRefreshToken());
 
     await expect(http.get("/perfil")).rejects.toMatchObject({ codigo: "NO_AUTENTICADO" });
   });

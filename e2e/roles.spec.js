@@ -15,8 +15,8 @@ const MATRIZ = [
   {
     rol: "comisionista",
     correo: "carlos@correo.com",
-    permitidas: ["/acciones", "/operar", "/comisionista", "/perfil"],
-    prohibidas: ["/panel", "/historial", "/portafolio", "/admin"],
+    permitidas: ["/acciones", "/comisionista", "/propuestas"],
+    prohibidas: ["/panel", "/operar", "/perfil", "/historial", "/portafolio", "/admin"],
   },
   {
     rol: "administrador",
