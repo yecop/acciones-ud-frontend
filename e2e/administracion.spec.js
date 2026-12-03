@@ -8,7 +8,7 @@ test("valida el reparto antes del envío y muestra el rechazo y la confirmación
     const enviar = window.fetch.bind(window);
     window.intentosReparto = 0;
     window.fetch = (entrada, opciones) => {
-      if (String(entrada).endsWith("/admin/parametros") && opciones?.method === "PUT") {
+      if (String(entrada).includes("/admin/parametros/") && opciones?.method === "PUT") {
         window.intentosReparto += 1;
         if (window.intentosReparto === 1) {
           return Promise.resolve(
@@ -68,7 +68,7 @@ test("gestiona horarios, restricciones, roles y certificación", async ({ page }
   await expect(restriccion.getByRole("status")).toHaveText("Restricción creada.");
   await page.getByRole("button", { name: "Levantar restricción de NYSE" }).click();
   const levantar = page.getByRole("form", { name: "Levantar restricción" });
-  await levantar.getByLabel("Motivo").fill("Revisión terminada");
+  await expect(levantar.getByLabel("Motivo")).toHaveCount(0);
   await levantar.getByRole("button", { name: "Confirmar levantamiento" }).click();
   await expect(page.getByText("Restricción levantada.", { exact: true })).toBeVisible();
   await expect(page.getByText("NYSE · Levantada", { exact: true })).toBeVisible();
@@ -78,13 +78,23 @@ test("gestiona horarios, restricciones, roles y certificación", async ({ page }
   const rol = usuarios.getByRole("combobox", { name: "Rol", exact: true });
   await usuario.selectOption({ label: "Laura" });
   await rol.selectOption("COMISIONISTA");
+  await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
+  await expect(usuarios.getByRole("alert")).toContainText("primero marca la certificación");
   await usuarios.getByRole("checkbox", { name: "Comisionista certificado" }).check();
+  await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
+  await expect(usuarios.getByRole("alert")).toContainText("número de licencia");
+  await usuarios.getByLabel("Número de licencia").fill("LIC-2026");
+  await usuarios.getByLabel("Entidad certificadora").fill("AMV Colombia");
   await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
   await expect(usuarios.getByRole("status")).toHaveText("Usuario actualizado.");
   await usuario.selectOption({ label: "Carlos" });
   await usuario.selectOption({ label: "Laura" });
   await expect(rol).toHaveValue("COMISIONISTA");
   await expect(usuarios.getByRole("checkbox")).toBeChecked();
+  // Guardar de nuevo sin cambiar la certificación no pide la licencia ni la renueva.
+  await expect(usuarios.getByLabel("Número de licencia")).toHaveCount(0);
+  await usuarios.getByRole("button", { name: "Guardar usuario" }).click();
+  await expect(usuarios.getByRole("status")).toHaveText("Usuario actualizado.");
 });
 
 test("una cuenta inversionista no puede abrir administración por URL", async ({ page }) => {
@@ -92,4 +102,20 @@ test("una cuenta inversionista no puede abrir administración por URL", async ({
   await page.goto("/#/admin");
   await expect(page.getByRole("heading", { name: /no tienes acceso/i })).toBeVisible();
   await expect(page.getByRole("button", { name: "Guardar reparto" })).toHaveCount(0);
+});
+
+test("avisa con claridad cuando el servidor aún no tiene una consulta", async ({ page }) => {
+  await page.addInitScript(() => {
+    const enviar = window.fetch.bind(window);
+    window.fetch = (entrada, opciones) =>
+      String(entrada).endsWith("/admin/usuarios")
+        ? Promise.resolve(Response.json({ codigo: "NO_ENCONTRADO" }, { status: 404 }))
+        : enviar(entrada, opciones);
+  });
+  await iniciarSesion(page, "admin@correo.com");
+  const usuarios = page.getByRole("region", { name: "Roles y certificaciones" });
+  await expect(usuarios.getByRole("alert")).toHaveText(
+    "Esta consulta aún no está disponible en el servidor."
+  );
+  await expect(page.getByRole("region", { name: "Horarios de mercado" })).toBeVisible();
 });

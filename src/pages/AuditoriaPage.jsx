@@ -4,6 +4,7 @@ import { etiquetaEstado } from "../components/order/estadosOrden.js";
 import Paginacion from "../components/ui/Paginacion.jsx";
 import RestriccionesLegal from "../components/auditoria/RestriccionesLegal.jsx";
 import { descargarEventosCsv } from "./auditoriaCsv.js";
+import { mensajeConsulta } from "../utils/errores.js";
 import styles from "./AuditoriaPage.module.css";
 
 const tipos = {
@@ -19,7 +20,7 @@ const fechaLocal = (iso) =>
   Number.isFinite(Date.parse(iso)) ? formatoFecha.format(new Date(iso)) : "—";
 const tamano = 15;
 
-function Eventos({ revision, abrirOrden }) {
+function Eventos({ abrirOrden }) {
   const [consulta, setConsulta] = useState({ filtros: {}, pagina: 0 });
   const [resultado, setResultado] = useState(null);
   const [errorFiltros, setErrorFiltros] = useState("");
@@ -32,19 +33,18 @@ function Eventos({ revision, abrirOrden }) {
     const controller = new AbortController();
     listarEventos({ ...filtros, pagina, tamano }, { signal: controller.signal })
       .then((datos) => {
-        if (!controller.signal.aborted) setResultado({ consulta, revision, datos });
+        if (!controller.signal.aborted) setResultado({ consulta, datos });
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
           setResultado({
             consulta,
-            revision,
-            error: error.mensajeUsuario ?? "No pudimos consultar la auditoría.",
+            error: mensajeConsulta(error, "No pudimos consultar la auditoría."),
           });
         }
       });
     return () => controller.abort();
-  }, [consulta, filtros, pagina, revision]);
+  }, [consulta, filtros, pagina]);
 
   useEffect(() => () => exportacion.current?.abort(), []);
 
@@ -104,8 +104,7 @@ function Eventos({ revision, abrirOrden }) {
     }
   }
 
-  const actual =
-    resultado?.consulta === consulta && resultado.revision === revision ? resultado : null;
+  const actual = resultado?.consulta === consulta ? resultado : null;
   const datos = actual?.datos;
   return (
     <section className={styles.card} aria-labelledby="eventos-titulo">
@@ -293,7 +292,6 @@ function Trazabilidad({ consulta, consultar, titulo }) {
 
 export default function AuditoriaPage() {
   const [consulta, setConsulta] = useState(null);
-  const [revision, setRevision] = useState(0);
   const titulo = useRef(null);
   const consultar = (id) => setConsulta({ id });
   return (
@@ -301,19 +299,18 @@ export default function AuditoriaPage() {
       <header>
         <h1>Auditoría y cumplimiento</h1>
         <p>
-          Consulta la actividad, sigue el historial de una orden y gestiona restricciones de
+          Consulta la actividad, sigue el historial de una orden y revisa las restricciones de
           mercado.
         </p>
       </header>
       <Eventos
-        revision={revision}
         abrirOrden={(id) => {
           consultar(id);
           titulo.current?.focus();
         }}
       />
       <Trazabilidad consulta={consulta} consultar={consultar} titulo={titulo} />
-      <RestriccionesLegal onCambio={() => setRevision((actual) => actual + 1)} />
+      <RestriccionesLegal />
     </div>
   );
 }

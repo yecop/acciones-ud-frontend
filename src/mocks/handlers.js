@@ -536,7 +536,11 @@ export const handlers = [
   // ---- Mercados y datos de mercado -----------------------------------------
   rest.get(
     `${RAIZ}/mercados`,
-    protegido(null, () => HttpResponse.json(MERCADOS))
+    protegido(null, () =>
+      HttpResponse.json(
+        db.gestion ? db.gestion.mercados.map(({ feriados, ...mercado }) => mercado) : MERCADOS
+      )
+    )
   ),
 
   rest.get(
