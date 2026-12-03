@@ -60,10 +60,11 @@ que pueden verla y de ahí salen tanto el router como el menú de cada rol.
 
 - Sin sesión → `#/ingreso` (recuerda a dónde quería ir).
 - Con sesión pero sin el rol → pantalla «No tienes acceso» (403).
-- Pantallas reales: ingreso, verificación MFA, registro (datos personales y perfil de
-  inversión, SCRUM-27), panel, perfil, portafolio y acciones (SCRUM-24). El resto de rutas
-  existen y están protegidas, con una pantalla
-  «En construcción» que indica la tarea que las construye.
+- Todas las rutas del menú tienen pantalla: ingreso, verificación MFA, registro, panel, perfil,
+  portafolio y fondos, acciones, órdenes, notificaciones, Premium, comisionista y propuestas,
+  administración, auditoría y reportes. Administración, Auditoría y Reportes trabajan con datos
+  del mock (ver `docs/trading-mock.md`). `PaginaPendiente` solo cubre una ruta nueva que aún no
+  tenga pantalla.
 - **Layout responsivo**: en escritorio, barra superior con el menú del rol; en móvil (≤ 860 px),
   barra de navegación inferior.
 
@@ -107,12 +108,6 @@ prueba falla si falta alguno.
 
 **Sesión:** el access token vive solo en memoria; el refresh token y el usuario, en
 `sessionStorage` (sobreviven a una recarga y se pierden al cerrar la pestaña).
-
-### Migrar los clientes de otras ramas
-
-`mercadosApi.js` y `portafolioApi.js` (SCRUM-23 y SCRUM-25) tienen su propio `fetch`. Para
-usar el cliente común, cambian `obtenerJson(ruta)` por `http.get(ruta)` y quitan el prefijo
-`/api/v1` de la ruta; así reciben token, trazabilidad, renovación y errores traducidos.
 
 ## Saldo y portafolio (SCRUM-31)
 
