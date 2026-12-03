@@ -57,6 +57,18 @@ describe("construirDatosPanel", () => {
     expect(kpi(datos, "today").tone).toBeUndefined();
   });
 
+  it("sin métricas del día muestra «—» en vez de un cero inventado", () => {
+    const { variacionPorcentaje: _v, ...accion } = dashboard.accionesInteres[0];
+    const { gananciaPerdidaDia: _g, ...portafolio } = dashboard.portafolio;
+    const datos = armar({ dashboard: { ...dashboard, accionesInteres: [accion], portafolio } });
+
+    expect(kpi(datos, "today").value).toBe("—");
+    expect(kpi(datos, "today").hint).toBe("Sin cierre anterior");
+    expect(kpi(datos, "today").tone).toBeUndefined();
+    expect(datos.featured.change).toBe("—");
+    expect(kpi(datos, "portfolio").value).toMatch(/6\.812,40/);
+  });
+
   it("la acción destacada y el formulario de orden usan la primera acción de interés", () => {
     const datos = armar();
 
