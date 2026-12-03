@@ -178,6 +178,18 @@ function pagina(lista, url) {
   };
 }
 
+/** Asociación vigente con la forma de GET /perfil/comisionista del backend. */
+function vistaAsociacion(usuario) {
+  const c = COMISIONISTAS.find((x) => x.id === usuario.comisionista.id) ?? usuario.comisionista;
+  return {
+    id: `asociacion-${usuario.id}`,
+    comisionista: c,
+    asignadaEn: usuario.comisionista.asociadoDesde ?? new Date().toISOString(),
+    // Extra del mock: el backend todavía no guarda esta autorización.
+    operaEnNombre: Boolean(usuario.comisionista.operaEnNombre),
+  };
+}
+
 function vistaPerfil(usuario) {
   return {
     id: usuario.id,
@@ -514,14 +526,27 @@ export const handlers = [
     protegido(INV, () => HttpResponse.json(COMISIONISTAS))
   ),
 
+  // Forma de AsociacionResponse del backend; 204 si no tiene comisionista.
+  rest.get(
+    `${RAIZ}/perfil/comisionista`,
+    protegido(INV, ({ usuario }) =>
+      usuario.comisionista ? HttpResponse.json(vistaAsociacion(usuario)) : sinContenido()
+    )
+  ),
+
   rest.put(
     `${RAIZ}/perfil/comisionista`,
     protegido(INV, async ({ request, usuario }) => {
       const { comisionistaId, operaEnNombre = false } = await leerCuerpo(request);
       const comisionista = COMISIONISTAS.find((c) => c.id === comisionistaId);
       if (!comisionista) return error(request, 404, "NO_ENCONTRADO", "Comisionista inexistente.");
-      usuario.comisionista = { id: comisionista.id, nombre: comisionista.nombre, operaEnNombre };
-      return HttpResponse.json(vistaPerfil(usuario));
+      usuario.comisionista = {
+        id: comisionista.id,
+        nombre: comisionista.nombre,
+        operaEnNombre,
+        asociadoDesde: new Date().toISOString(),
+      };
+      return HttpResponse.json(vistaAsociacion(usuario));
     })
   ),
 
@@ -624,6 +649,18 @@ export const handlers = [
     )
   ),
 
+  // ---- Comisionista: clientes, estrategias y propuestas (SCRUM-35, parte 3) --
+  // Va antes de cuenta/portafolio/órdenes: atiende `?inversionistaId=` del comisionista.
+  ...crearHandlersComisionista({
+    db,
+    error,
+    protegido,
+    leerCuerpo,
+    pagina,
+    conSimulacion: crearConSimulacion({ db, error }),
+    posicionesValoradas,
+  }),
+
   // ---- Cuenta y portafolio -------------------------------------------------
   rest.get(
     `${RAIZ}/cuenta/saldo`,
@@ -669,15 +706,4 @@ export const handlers = [
   }),
   ...crearHandlersFondos({ raiz: RAIZ, db, protegido, error, leerCuerpo, pagina }),
   ...crearHandlersGestion({ raiz: RAIZ, db, protegido, error, leerCuerpo, pagina }),
-
-  // ---- Comisionista: clientes, estrategias y propuestas (SCRUM-35, parte 3) --
-  ...crearHandlersComisionista({
-    db,
-    error,
-    protegido,
-    leerCuerpo,
-    pagina,
-    conSimulacion: crearConSimulacion({ db, error }),
-    posicionesValoradas,
-  }),
 ];

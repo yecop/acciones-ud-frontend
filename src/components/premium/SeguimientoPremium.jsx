@@ -7,8 +7,8 @@ import {
 } from "../../api/premiumApi.js";
 import styles from "../../pages/PremiumPage.module.css";
 
-const condiciones = { SUBE_A: "Sube a", BAJA_A: "Baja a" };
-const campos = { ticker: "", condicion: "SUBE_A", precioObjetivo: "" };
+const condiciones = { POR_ENCIMA: "Sube a", POR_DEBAJO: "Baja a" };
+const campos = { ticker: "", condicion: "POR_ENCIMA", precioObjetivo: "" };
 
 function descripcionAlerta(item) {
   const precio = new Intl.NumberFormat("es-CO", {

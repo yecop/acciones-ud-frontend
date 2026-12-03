@@ -20,6 +20,9 @@ export const reemplazarPreferencias = (preferencias) =>
 /** GET /comisionistas */
 export const listarComisionistas = (opciones) => http.get("/comisionistas", opciones);
 
+/** GET /perfil/comisionista — asociación vigente `{ id, comisionista, asignadaEn }`; `null` (204) si no hay. */
+export const obtenerComisionistaAsociado = (opciones) => http.get("/perfil/comisionista", opciones);
+
 /** PUT /perfil/comisionista */
 export const asociarComisionista = ({ comisionistaId, operaEnNombre }) =>
   http.put("/perfil/comisionista", { comisionistaId, operaEnNombre });

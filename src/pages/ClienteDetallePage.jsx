@@ -5,7 +5,13 @@ import EstadoCarga from "../components/comisionista/EstadoCarga.jsx";
 import { textoDeError } from "../components/comisionista/errores.js";
 import OrdenesLista from "../components/order/OrdenesLista.jsx";
 import { formatCurrency } from "../components/order/orderUtils.js";
-import { obtenerCliente, ordenesDeCliente, posicionesDeCliente } from "../api/comisionistaApi.js";
+import {
+  obtenerCliente,
+  ordenesDeCliente,
+  posicionesDeCliente,
+  saldoDeCliente,
+} from "../api/comisionistaApi.js";
+import { resumenCliente } from "../components/comisionista/resumenCliente.js";
 import { useCarga } from "../hooks/useCarga.js";
 
 const dinero = (v) => formatCurrency(Number(v));
@@ -25,6 +31,8 @@ export default function ClienteDetallePage() {
   const cargarCliente = useCallback(({ signal }) => obtenerCliente(id, { signal }), [id]);
   const cliente = useCarga(cargarCliente);
   const ok = Boolean(cliente.datos);
+  const cargarSaldo = useCallback(({ signal }) => saldoDeCliente(id, { signal }), [id]);
+  const saldo = useCarga(cargarSaldo, { activo: ok });
   const cargarPosiciones = useCallback(({ signal }) => posicionesDeCliente(id, { signal }), [id]);
   const posiciones = useCarga(cargarPosiciones, { activo: ok });
   const cargarOrdenes = useCallback(
@@ -49,10 +57,7 @@ export default function ClienteDetallePage() {
       <header className={styles.cabecera}>
         <div>
           <h1 className={styles.heading}>{c.nombre}</h1>
-          <p className={styles.texto}>
-            {c.correo} · Experiencia {String(c.nivelExperiencia ?? "—").toLowerCase()} ·{" "}
-            {c.operaEnNombre ? "Autorizó operar a su nombre" : "No autorizó operar a su nombre"}
-          </p>
+          <p className={styles.texto}>{resumenCliente(c)}</p>
         </div>
         <Link className={styles.botonPrimario} to={`/propuestas/nueva?clienteId=${c.id}`}>
           Nueva propuesta para {c.nombre}
@@ -63,20 +68,23 @@ export default function ClienteDetallePage() {
         <h2 id="titulo-saldo" className={styles.subtitulo}>
           Saldo
         </h2>
-        <dl className={styles.datos}>
-          <div>
-            <dt>Disponible</dt>
-            <dd>{dinero(c.saldo.disponible)}</dd>
-          </div>
-          <div>
-            <dt>Reservado en órdenes</dt>
-            <dd>{dinero(c.saldo.reservado)}</dd>
-          </div>
-          <div>
-            <dt>Total</dt>
-            <dd>{dinero(c.saldo.total)}</dd>
-          </div>
-        </dl>
+        <EstadoCarga {...saldo} onReintentar={saldo.recargar} recurso="su saldo" />
+        {saldo.datos && (
+          <dl className={styles.datos}>
+            <div>
+              <dt>Disponible</dt>
+              <dd>{dinero(saldo.datos.disponible)}</dd>
+            </div>
+            <div>
+              <dt>Reservado en órdenes</dt>
+              <dd>{dinero(saldo.datos.reservado)}</dd>
+            </div>
+            <div>
+              <dt>Total</dt>
+              <dd>{dinero(saldo.datos.total)}</dd>
+            </div>
+          </dl>
+        )}
       </section>
 
       <section className={styles.card} aria-labelledby="titulo-posiciones">

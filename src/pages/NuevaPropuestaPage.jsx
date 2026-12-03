@@ -9,11 +9,10 @@ import { useCarga } from "../hooks/useCarga.js";
 
 const MAX_ORDENES = 10;
 const VIGENCIAS = [1, 2, 3, 7, 14, 30];
+// El backend solo admite órdenes MARKET y LIMIT dentro de una propuesta.
 const TIPOS = [
   { valor: "MARKET", etiqueta: "A mercado" },
   { valor: "LIMIT", etiqueta: "Límite" },
-  { valor: "STOP_LOSS", etiqueta: "Stop Loss" },
-  { valor: "TAKE_PROFIT", etiqueta: "Take Profit" },
 ];
 const ETIQUETA_PRECIO = {
   LIMIT: "Precio límite",

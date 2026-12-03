@@ -84,12 +84,16 @@ export const COMISIONISTAS = [
   {
     id: "c1000000-0000-4000-8000-000000000001",
     nombre: "Carlos R.",
+    entidadCertificadora: "AMV Colombia",
+    certificadoHasta: "2027-06-30",
     especialidad: "Tecnología y energía",
     perfil: "MODERADO",
   },
   {
     id: "c1000000-0000-4000-8000-000000000002",
     nombre: "Andrea P.",
+    entidadCertificadora: "AMV Colombia",
+    certificadoHasta: "2027-03-31",
     especialidad: "Salud y consumo",
     perfil: "CONSERVADOR",
   },

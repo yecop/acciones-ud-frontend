@@ -6,22 +6,28 @@ import { textoDeError } from "../components/comisionista/errores.js";
 import {
   actualizarEstrategia,
   crearEstrategia,
+  listarClientes,
   listarEstrategias,
 } from "../api/comisionistaApi.js";
 import { useCarga } from "../hooks/useCarga.js";
 
-const PERFILES = [
-  { valor: "CONSERVADOR", etiqueta: "Conservador" },
-  { valor: "MODERADO", etiqueta: "Moderado" },
-  { valor: "AGRESIVO", etiqueta: "Agresivo" },
-];
-const etiquetaPerfil = (v) => PERFILES.find((p) => p.valor === v)?.etiqueta ?? v;
-const VACIA = { nombre: "", descripcion: "", perfilRiesgo: "MODERADO" };
+const VACIA = { clienteId: "", nombre: "", descripcion: "" };
 
-/** Administrar estrategias (comisionista): crear, editar y archivar/reactivar. SCRUM-65. */
+/**
+ * Administrar estrategias (comisionista): crear, editar y archivar/reactivar. SCRUM-65.
+ * Cada estrategia pertenece a un cliente con relación vigente (así lo exige el backend).
+ */
 export default function EstrategiasPage() {
-  const cargar = useCallback(({ signal }) => listarEstrategias({ tamano: 50 }, { signal }), []);
+  const cargar = useCallback(async ({ signal }) => {
+    const [estrategias, clientes] = await Promise.all([
+      listarEstrategias({ tamano: 50 }, { signal }),
+      listarClientes({ tamano: 50 }, { signal }),
+    ]);
+    return { ...estrategias, clientes: clientes?.contenido ?? [] };
+  }, []);
   const carga = useCarga(cargar);
+  const clientes = carga.datos?.clientes ?? [];
+  const nombreCliente = (id) => clientes.find((c) => c.id === id)?.nombre;
   const [formulario, setFormulario] = useState(null); // { id?: string, ...campos }
   const [error, setError] = useState(null);
   const [resultado, setResultado] = useState(null);
@@ -31,6 +37,10 @@ export default function EstrategiasPage() {
   const guardar = async (evento) => {
     evento.preventDefault();
     const nombre = formulario.nombre.trim();
+    if (!formulario.id && !formulario.clienteId) {
+      setError("Elige el cliente de la estrategia.");
+      return;
+    }
     if (nombre.length < 3 || nombre.length > 60) {
       setError("El nombre debe tener entre 3 y 60 caracteres.");
       return;
@@ -38,13 +48,9 @@ export default function EstrategiasPage() {
     setError(null);
     setTrabajando(true);
     try {
-      const datos = {
-        nombre,
-        descripcion: formulario.descripcion.trim(),
-        perfilRiesgo: formulario.perfilRiesgo,
-      };
+      const datos = { nombre, descripcion: formulario.descripcion.trim() };
       if (formulario.id) await actualizarEstrategia(formulario.id, datos);
-      else await crearEstrategia(datos);
+      else await crearEstrategia({ ...datos, clienteId: formulario.clienteId });
       setResultado({
         tipo: "ok",
         texto: formulario.id ? "Estrategia actualizada." : "Estrategia creada.",
@@ -81,8 +87,8 @@ export default function EstrategiasPage() {
         <div>
           <h1 className={styles.heading}>Estrategias</h1>
           <p className={styles.texto}>
-            Plantillas de criterio que puedes asociar a tus propuestas. Una estrategia archivada no
-            se puede usar en propuestas nuevas.
+            Criterios de inversión para cada cliente, que puedes asociar a tus propuestas. Una
+            estrategia archivada no se puede usar en propuestas nuevas.
           </p>
         </div>
         <div className={styles.accionesFila}>
@@ -121,6 +127,22 @@ export default function EstrategiasPage() {
             {formulario.id ? "Editar estrategia" : "Nueva estrategia"}
           </h2>
           <div className={styles.formGrid}>
+            {!formulario.id && (
+              <label className={styles.campo}>
+                <span>Cliente</span>
+                <select
+                  value={formulario.clienteId}
+                  onChange={(e) => setFormulario({ ...formulario, clienteId: e.target.value })}
+                >
+                  <option value="">Elige un cliente</option>
+                  {clientes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className={styles.campo}>
               <span>Nombre</span>
               <input
@@ -128,19 +150,6 @@ export default function EstrategiasPage() {
                 maxLength={60}
                 onChange={(e) => setFormulario({ ...formulario, nombre: e.target.value })}
               />
-            </label>
-            <label className={styles.campo}>
-              <span>Perfil de riesgo</span>
-              <select
-                value={formulario.perfilRiesgo}
-                onChange={(e) => setFormulario({ ...formulario, perfilRiesgo: e.target.value })}
-              >
-                {PERFILES.map((p) => (
-                  <option key={p.valor} value={p.valor}>
-                    {p.etiqueta}
-                  </option>
-                ))}
-              </select>
             </label>
           </div>
           <label className={styles.campo}>
@@ -187,8 +196,12 @@ export default function EstrategiasPage() {
               <div className={styles.filaCuerpo}>
                 <p className={styles.filaTitulo}>{e.nombre}</p>
                 <p className={styles.texto}>
-                  Perfil {etiquetaPerfil(e.perfilRiesgo).toLowerCase()}
-                  {e.descripcion ? ` · ${e.descripcion}` : ""}
+                  {[
+                    nombreCliente(e.clienteId) && `Cliente: ${nombreCliente(e.clienteId)}`,
+                    e.descripcion,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "Sin descripción"}
                 </p>
               </div>
               <span
@@ -207,7 +220,6 @@ export default function EstrategiasPage() {
                       id: e.id,
                       nombre: e.nombre,
                       descripcion: e.descripcion ?? "",
-                      perfilRiesgo: e.perfilRiesgo,
                     });
                   }}
                 >

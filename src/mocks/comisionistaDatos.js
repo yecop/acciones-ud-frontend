@@ -29,12 +29,13 @@ const MATEO = { tipo: "USUARIO", id: USUARIO_MATEO };
 const SISTEMA = { tipo: "SISTEMA", id: null };
 
 function estrategias() {
-  const e = (n, nombre, descripcion, perfilRiesgo, estado, antes) => ({
+  // Como en el backend, cada estrategia es de un cliente (aquí, Mateo).
+  const e = (n, nombre, descripcion, _perfil, estado, antes) => ({
     id: ID_ESTRATEGIA(n),
     comisionistaId: COMISIONISTA_CARLOS,
+    clienteId: USUARIO_MATEO,
     nombre,
     descripcion,
-    perfilRiesgo,
     estado,
     creadaEn: hace(antes),
     actualizadaEn: hace(antes),

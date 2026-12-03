@@ -5,6 +5,7 @@ import EstadoCarga from "../components/comisionista/EstadoCarga.jsx";
 import Paginacion from "../components/ui/Paginacion.jsx";
 import { listarClientes } from "../api/comisionistaApi.js";
 import { useCarga } from "../hooks/useCarga.js";
+import { resumenCliente } from "../components/comisionista/resumenCliente.js";
 
 const TAMANO = 10;
 
@@ -47,17 +48,14 @@ export default function ClientesPage() {
             <li key={c.id} className={styles.fila}>
               <div className={styles.filaCuerpo}>
                 <p className={styles.filaTitulo}>{c.nombre}</p>
-                <p className={styles.texto}>
-                  {c.correo} · Experiencia {String(c.nivelExperiencia ?? "—").toLowerCase()} ·{" "}
-                  {c.operaEnNombre
-                    ? "Autorizó operar a su nombre"
-                    : "No autorizó operar a su nombre"}
-                </p>
-                <p className={styles.texto}>
-                  {c.propuestasActivas === 0
-                    ? "Sin propuestas activas"
-                    : `${c.propuestasActivas} ${c.propuestasActivas === 1 ? "propuesta activa" : "propuestas activas"}`}
-                </p>
+                <p className={styles.texto}>{resumenCliente(c)}</p>
+                {typeof c.propuestasActivas === "number" && (
+                  <p className={styles.texto}>
+                    {c.propuestasActivas === 0
+                      ? "Sin propuestas activas"
+                      : `${c.propuestasActivas} ${c.propuestasActivas === 1 ? "propuesta activa" : "propuestas activas"}`}
+                  </p>
+                )}
               </div>
               <Link
                 className={styles.botonPrimario}

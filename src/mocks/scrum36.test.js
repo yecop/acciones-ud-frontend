@@ -32,7 +32,7 @@ it("simula pago aprobado y rechazado, gestiona una watchlist y alertas y cancela
   });
   const alerta = await premium.agregarSeguimiento("alertas", {
     ticker: "AAPL",
-    condicion: "SUBE_A",
+    condicion: "POR_ENCIMA",
     precioObjetivo: "250",
   });
   for (const [recurso, id] of [

@@ -204,13 +204,17 @@ describe("mock · endpoints de la semana", () => {
     await abrirSesion();
     const [primero] = await perfilApi.listarComisionistas();
 
-    const perfil = await perfilApi.asociarComisionista({
+    const asociacion = await perfilApi.asociarComisionista({
       comisionistaId: primero.id,
       operaEnNombre: true,
     });
-    expect(perfil.comisionista).toMatchObject({ id: primero.id, operaEnNombre: true });
+    expect(asociacion.comisionista).toMatchObject({ id: primero.id });
+    expect(await perfilApi.obtenerComisionistaAsociado()).toMatchObject({
+      comisionista: { id: primero.id },
+    });
 
     await expect(perfilApi.desasociarComisionista()).resolves.toBeNull();
+    await expect(perfilApi.obtenerComisionistaAsociado()).resolves.toBeNull();
     await expect(
       perfilApi.asociarComisionista({ comisionistaId: "no-existe" })
     ).rejects.toMatchObject({ status: 404, codigo: "NO_ENCONTRADO" });

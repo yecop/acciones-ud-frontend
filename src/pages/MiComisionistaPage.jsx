@@ -7,20 +7,33 @@ import {
   asociarComisionista,
   desasociarComisionista,
   listarComisionistas,
-  obtenerPerfil,
+  obtenerComisionistaAsociado,
 } from "../api/perfilApi.js";
 import { useCarga } from "../hooks/useCarga.js";
 
 const PERFIL = { CONSERVADOR: "Conservador", MODERADO: "Moderado", AGRESIVO: "Agresivo" };
 
+const fecha = (iso) =>
+  new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
+
+/** Línea descriptiva con los datos que traiga el comisionista (el backend expone la certificación). */
+function descripcionComisionista(c) {
+  const partes = [];
+  if (c.especialidad) partes.push(c.especialidad);
+  if (c.perfil) partes.push(`Perfil ${(PERFIL[c.perfil] ?? c.perfil).toLowerCase()}`);
+  if (c.entidadCertificadora) partes.push(`Certificado por ${c.entidadCertificadora}`);
+  if (c.certificadoHasta) partes.push(`vigente hasta ${fecha(c.certificadoHasta)}`);
+  return partes.join(" · ");
+}
+
 /** Elegir, cambiar o dejar al comisionista (inversionista). SCRUM-65; endpoints de perfil ya existían. */
 export default function MiComisionistaPage() {
   const cargar = useCallback(async ({ signal }) => {
-    const [perfil, comisionistas] = await Promise.all([
-      obtenerPerfil({ signal }),
+    const [asociacion, comisionistas] = await Promise.all([
+      obtenerComisionistaAsociado({ signal }),
       listarComisionistas({ signal }),
     ]);
-    return { perfil, comisionistas };
+    return { asociacion, comisionistas };
   }, []);
   const carga = useCarga(cargar);
   const [eligiendo, setEligiendo] = useState(false);
@@ -29,7 +42,10 @@ export default function MiComisionistaPage() {
   const [trabajando, setTrabajando] = useState(false);
   const [resultado, setResultado] = useState(null);
 
-  const actual = carga.datos?.perfil?.comisionista ?? null;
+  const asociacion = carga.datos?.asociacion ?? null;
+  const actual = asociacion?.comisionista
+    ? { ...asociacion.comisionista, operaEnNombre: asociacion.operaEnNombre }
+    : null;
   const mostrarCatalogo = !actual || eligiendo;
 
   const confirmar = async () => {
@@ -95,10 +111,18 @@ export default function MiComisionistaPage() {
               <dt>Nombre</dt>
               <dd>{actual.nombre}</dd>
             </div>
-            <div>
-              <dt>Puede operar a tu nombre</dt>
-              <dd>{actual.operaEnNombre ? "Sí, con tu aprobación" : "No"}</dd>
-            </div>
+            {descripcionComisionista(actual) && (
+              <div>
+                <dt>Certificación</dt>
+                <dd>{descripcionComisionista(actual)}</dd>
+              </div>
+            )}
+            {typeof actual.operaEnNombre === "boolean" && (
+              <div>
+                <dt>Puede operar a tu nombre</dt>
+                <dd>{actual.operaEnNombre ? "Sí, con tu aprobación" : "No"}</dd>
+              </div>
+            )}
           </dl>
           {!pendiente && (
             <div className={styles.accionesFila}>
@@ -146,9 +170,9 @@ export default function MiComisionistaPage() {
               <li key={c.id} className={styles.fila}>
                 <div className={styles.filaCuerpo}>
                   <p className={styles.filaTitulo}>{c.nombre}</p>
-                  <p className={styles.texto}>
-                    {c.especialidad} · Perfil {PERFIL[c.perfil] ?? c.perfil}
-                  </p>
+                  {descripcionComisionista(c) && (
+                    <p className={styles.texto}>{descripcionComisionista(c)}</p>
+                  )}
                 </div>
                 <button
                   type="button"

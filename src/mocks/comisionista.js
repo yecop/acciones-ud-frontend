@@ -25,7 +25,6 @@ export const ESTADOS_PROPUESTA = [
   "VENCIDA",
 ];
 const VIGENTES = new Set(["PENDIENTE_APROBACION", "APROBADA"]);
-export const PERFILES_RIESGO = ["CONSERVADOR", "MODERADO", "AGRESIVO"];
 const MAX_ORDENES = 10;
 const MAX_VIGENCIA_DIAS = 30;
 
@@ -159,22 +158,44 @@ export function crearHandlersComisionista({
 
   const vistaEstrategia = ({ comisionistaId: _c, ...e }) => e;
 
+  /** Forma de ClienteResponse del backend (más los extras que el mock sí puede calcular). */
+  const vistaCliente = (c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    correo: c.correo,
+    nivelExperiencia: c.nivelExperiencia,
+    nivelRiesgo: c.nivelRiesgo ?? null,
+    asociadoDesde: c.comisionista?.asociadoDesde ?? null,
+    operaEnNombre: Boolean(c.comisionista?.operaEnNombre),
+    propuestasActivas: estado().propuestas.filter(
+      (p) => p.clienteId === c.id && VIGENTES.has(p.estado)
+    ).length,
+  });
+
+  /** Solo atiende si viene `inversionistaId`; 403 si no es un cliente del comisionista. */
+  const deCliente = (resolver) => (ctx) => {
+    const id = new URL(ctx.request.url).searchParams.get("inversionistaId");
+    if (!id) return undefined;
+    return ruta(COM, (c) => {
+      const cliente = clienteDe(c.usuario, id);
+      if (!cliente)
+        return error(
+          c.request,
+          403,
+          "ACCESO_DENEGADO",
+          "El comisionista no tiene una relación vigente con este inversionista"
+        );
+      return resolver({ ...c, cliente });
+    })(ctx);
+  };
+
   return [
     // ---- Clientes asignados (COM) ------------------------------------------
     rest.get(
       `${RAIZ}/clientes`,
       ruta(COM, ({ request, usuario }) => {
         const url = new URL(request.url);
-        const lista = clientesDe(usuario).map((c) => ({
-          id: c.id,
-          nombre: c.nombre,
-          correo: c.correo,
-          nivelExperiencia: c.nivelExperiencia,
-          operaEnNombre: Boolean(c.comisionista?.operaEnNombre),
-          propuestasActivas: estado().propuestas.filter(
-            (p) => p.clienteId === c.id && VIGENTES.has(p.estado)
-          ).length,
-        }));
+        const lista = clientesDe(usuario).map(vistaCliente);
         return HttpResponse.json(pagina(lista, url));
       })
     ),
@@ -184,36 +205,30 @@ export function crearHandlersComisionista({
       ruta(COM, ({ request, usuario, params }) => {
         const c = clienteDe(usuario, params.id);
         if (!c) return noCliente(request);
-        return HttpResponse.json({
-          id: c.id,
-          nombre: c.nombre,
-          correo: c.correo,
-          celular: c.celular,
-          nivelExperiencia: c.nivelExperiencia,
-          intereses: c.intereses,
-          operaEnNombre: Boolean(c.comisionista?.operaEnNombre),
-          saldo: vistaSaldo(db.trading, c),
-        });
+        return HttpResponse.json(vistaCliente(c));
       })
     ),
 
+    // Mismo contrato que el backend: el comisionista consulta los recursos del cliente con
+    // `?inversionistaId=`. Sin ese parámetro se sigue al handler del propio usuario.
     rest.get(
-      `${RAIZ}/clientes/:id/portafolio/posiciones`,
-      ruta(COM, ({ request, usuario, params }) => {
-        const c = clienteDe(usuario, params.id);
-        if (!c) return noCliente(request);
-        return HttpResponse.json(posicionesValoradas(c).map(({ _costo, _valor, ...p }) => p));
-      })
+      `${RAIZ}/cuenta/saldo`,
+      deCliente(({ cliente }) => HttpResponse.json(vistaSaldo(db.trading, cliente)))
     ),
 
     rest.get(
-      `${RAIZ}/clientes/:id/ordenes`,
-      ruta(COM, ({ request, usuario, params }) => {
-        const c = clienteDe(usuario, params.id);
-        if (!c) return noCliente(request);
+      `${RAIZ}/portafolio/posiciones`,
+      deCliente(({ cliente }) =>
+        HttpResponse.json(posicionesValoradas(cliente).map(({ _costo, _valor, ...p }) => p))
+      )
+    ),
+
+    rest.get(
+      `${RAIZ}/ordenes`,
+      deCliente(({ request, cliente }) => {
         const url = new URL(request.url);
         const lista = db.trading.ordenes
-          .filter((o) => o.usuarioId === c.id)
+          .filter((o) => o.usuarioId === cliente.id)
           .sort((a, b) => Date.parse(b.creadaEn) - Date.parse(a.creadaEn))
           .map(vistaOrden);
         return HttpResponse.json(pagina(lista, url));
@@ -244,13 +259,14 @@ export function crearHandlersComisionista({
           return error(request, 400, "VALIDACION_FALLIDA", "Revisa los datos de la estrategia.", {
             detalles,
           });
+        if (!clienteDe(usuario, cuerpo.clienteId)) return noCliente(request);
         const ahora = new Date().toISOString();
         const nueva = {
           id: nuevoUuid(),
           comisionistaId: comisionistaDeUsuario(usuario),
+          clienteId: cuerpo.clienteId,
           nombre: cuerpo.nombre.trim(),
           descripcion: String(cuerpo.descripcion ?? "").trim(),
-          perfilRiesgo: cuerpo.perfilRiesgo,
           estado: "ACTIVA",
           creadaEn: ahora,
           actualizadaEn: ahora,
@@ -275,7 +291,6 @@ export function crearHandlersComisionista({
           });
         if (cuerpo.nombre !== undefined) e.nombre = cuerpo.nombre.trim();
         if (cuerpo.descripcion !== undefined) e.descripcion = String(cuerpo.descripcion).trim();
-        if (cuerpo.perfilRiesgo !== undefined) e.perfilRiesgo = cuerpo.perfilRiesgo;
         if (cuerpo.estado !== undefined) e.estado = cuerpo.estado;
         e.actualizadaEn = new Date().toISOString();
         return HttpResponse.json(vistaEstrategia(e));
@@ -452,11 +467,8 @@ function validarEstrategia(cuerpo, { completa }) {
   }
   if (cuerpo.descripcion !== undefined && String(cuerpo.descripcion).length > 500)
     detalles.push({ campo: "descripcion", problema: "Máximo 500 caracteres." });
-  if (falta("perfilRiesgo") && !PERFILES_RIESGO.includes(cuerpo.perfilRiesgo))
-    detalles.push({
-      campo: "perfilRiesgo",
-      problema: `Debe ser uno de: ${PERFILES_RIESGO.join(", ")}.`,
-    });
+  if (completa && !cuerpo.clienteId)
+    detalles.push({ campo: "clienteId", problema: "es obligatorio" });
   if (cuerpo.estado !== undefined && !["ACTIVA", "ARCHIVADA"].includes(cuerpo.estado))
     detalles.push({ campo: "estado", problema: "Debe ser ACTIVA o ARCHIVADA." });
   return detalles;

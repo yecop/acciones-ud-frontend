@@ -73,7 +73,7 @@ describe("mi comisionista (SCRUM-65)", () => {
 
   it("un error de red se explica y permite reintentar", async () => {
     const usuario = userEvent.setup();
-    server.use(mswHttp.get("*/api/v1/perfil", () => HttpResponse.error()));
+    server.use(mswHttp.get("*/api/v1/perfil/comisionista", () => HttpResponse.error()));
     await entrar("laura@correo.com");
     renderApp("/mi-comisionista");
 

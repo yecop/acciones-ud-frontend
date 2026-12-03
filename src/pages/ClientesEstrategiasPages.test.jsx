@@ -114,7 +114,9 @@ describe("estrategias (SCRUM-65)", () => {
 
     await usuario.click(screen.getByRole("button", { name: "Nueva estrategia" }));
     await usuario.type(screen.getByLabelText("Nombre"), "Defensiva");
-    await usuario.selectOptions(screen.getByLabelText("Perfil de riesgo"), "CONSERVADOR");
+    await usuario.click(screen.getByRole("button", { name: "Guardar estrategia" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/elige el cliente/i);
+    await usuario.selectOptions(screen.getByLabelText("Cliente"), USUARIO_MATEO);
     await usuario.click(screen.getByRole("button", { name: "Guardar estrategia" }));
     expect(await screen.findByText("Estrategia creada.")).toBeInTheDocument();
     await waitFor(() => expect(items()).toHaveLength(4));
@@ -137,6 +139,7 @@ describe("estrategias (SCRUM-65)", () => {
     await comoCarlos();
     renderApp("/estrategias");
     await usuario.click(await screen.findByRole("button", { name: "Nueva estrategia" }));
+    await usuario.selectOptions(screen.getByLabelText("Cliente"), USUARIO_MATEO);
     await usuario.type(screen.getByLabelText("Nombre"), "ab");
     await usuario.click(screen.getByRole("button", { name: "Guardar estrategia" }));
     expect(screen.getByRole("alert")).toHaveTextContent(/entre 3 y 60/i);

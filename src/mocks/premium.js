@@ -51,7 +51,7 @@ export function crearHandlersPremium({ raiz, proteger, error, leerCuerpo, persis
 
           const regla = {};
           if (recurso === "alertas") {
-            if (!["SUBE_A", "BAJA_A"].includes(datos.condicion)) {
+            if (!["POR_ENCIMA", "POR_DEBAJO"].includes(datos.condicion)) {
               return errorValidacion(request, "condicion", "Elige una condición de precio.");
             }
             if (

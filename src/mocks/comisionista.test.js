@@ -41,13 +41,17 @@ describe("mock · clientes y estrategias", () => {
 
   it("detalle, posiciones y órdenes del cliente; uno ajeno responde 404", async () => {
     const detalle = await comisionistaApi.obtenerCliente(USUARIO_MATEO);
-    expect(detalle).toMatchObject({ id: USUARIO_MATEO, saldo: { disponible: "6800.00" } });
+    expect(detalle).toMatchObject({ id: USUARIO_MATEO });
+    expect(await comisionistaApi.saldoDeCliente(USUARIO_MATEO)).toMatchObject({
+      disponible: "6800.00",
+    });
     expect((await comisionistaApi.posicionesDeCliente(USUARIO_MATEO)).length).toBeGreaterThan(0);
     expect((await comisionistaApi.ordenesDeCliente(USUARIO_MATEO)).totalElementos).toBe(0);
 
     await falla(comisionistaApi.obtenerCliente(USUARIO_VALENTINA), 404, "NO_ENCONTRADO");
-    await falla(comisionistaApi.posicionesDeCliente(USUARIO_VALENTINA), 404);
-    await falla(comisionistaApi.ordenesDeCliente(USUARIO_VALENTINA), 404);
+    await falla(comisionistaApi.saldoDeCliente(USUARIO_VALENTINA), 403, "ACCESO_DENEGADO");
+    await falla(comisionistaApi.posicionesDeCliente(USUARIO_VALENTINA), 403, "ACCESO_DENEGADO");
+    await falla(comisionistaApi.ordenesDeCliente(USUARIO_VALENTINA), 403, "ACCESO_DENEGADO");
     await falla(comisionistaApi.obtenerCliente("no-existe"), 404);
   });
 
@@ -65,11 +69,15 @@ describe("mock · clientes y estrategias", () => {
     ).toHaveLength(1);
 
     const nueva = await comisionistaApi.crearEstrategia({
+      clienteId: USUARIO_MATEO,
       nombre: "Defensiva",
       descripcion: "Poca volatilidad",
-      perfilRiesgo: "CONSERVADOR",
     });
-    expect(nueva).toMatchObject({ estado: "ACTIVA", nombre: "Defensiva" });
+    expect(nueva).toMatchObject({
+      estado: "ACTIVA",
+      nombre: "Defensiva",
+      clienteId: USUARIO_MATEO,
+    });
     expect(nueva).not.toHaveProperty("comisionistaId");
 
     const editada = await comisionistaApi.actualizarEstrategia(nueva.id, { nombre: "Defensiva 2" });
@@ -78,9 +86,14 @@ describe("mock · clientes y estrategias", () => {
     expect(archivada.estado).toBe("ARCHIVADA");
 
     await falla(
-      comisionistaApi.crearEstrategia({ nombre: "x", perfilRiesgo: "X" }),
+      comisionistaApi.crearEstrategia({ nombre: "Sin cliente" }),
       400,
       "VALIDACION_FALLIDA"
+    );
+    await falla(
+      comisionistaApi.crearEstrategia({ clienteId: USUARIO_VALENTINA, nombre: "Ajena" }),
+      404,
+      "NO_ENCONTRADO"
     );
     await falla(comisionistaApi.actualizarEstrategia("no-existe", { nombre: "Abc" }), 404);
   });
