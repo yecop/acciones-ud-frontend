@@ -65,11 +65,7 @@ export const investmentProfileData = {
     },
   ],
 
-  notificationChannels: [
-    { id: "email", label: "Correo" },
-    { id: "sms", label: "SMS" },
-    { id: "whatsapp", label: "WhatsApp" },
-  ],
+  notificationChannels: [{ id: "email", label: "Correo" }],
 
   plans: [
     {
@@ -95,7 +91,7 @@ export const investmentProfileData = {
     markets: ["nyse", "nasdaq"],
     sectors: ["tech"],
     broker: "carlos",
-    notifications: ["email", "whatsapp"],
+    notifications: ["email"],
     plan: "basic",
   },
 };

@@ -481,7 +481,7 @@ export const handlers = [
       const montoValido = (n) => /^\d{1,12}(\.\d{1,2})?$/.test(String(n)) && Number(n) > 0;
       if (
         !preferencias.notificaciones.canales.length ||
-        preferencias.notificaciones.canales.some((c) => !["EMAIL", "SMS", "WHATSAPP"].includes(c))
+        preferencias.notificaciones.canales.some((c) => c !== "EMAIL")
       )
         detalles.push({
           campo: "notificaciones.canales",

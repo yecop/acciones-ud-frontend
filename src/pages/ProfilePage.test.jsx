@@ -52,7 +52,6 @@ it("guarda todos los grupos, conserva preferencias desconocidas y recupera selec
   db.usuarios[0].preferencias.visualizacion.tema = "bosque";
   const usuario = userEvent.setup();
   const vista = await abrir();
-  await usuario.click(screen.getByLabelText("SMS", { exact: true }));
   await usuario.click(screen.getByLabelText("Recibir reporte mensual por correo"));
   await usuario.selectOptions(screen.getByLabelText("Vista del portafolio"), "TARJETAS");
   expect(screen.queryByLabelText("Tema de color")).not.toBeInTheDocument();
@@ -65,7 +64,7 @@ it("guarda todos los grupos, conserva preferencias desconocidas y recupera selec
   await usuario.click(screen.getByRole("button", { name: "Guardar preferencias" }));
   await screen.findByText("Tus preferencias se guardaron.");
   expect(db.usuarios[0].preferencias).toMatchObject({
-    notificaciones: { canales: ["EMAIL", "SMS"], reporteMensual: true },
+    notificaciones: { canales: ["EMAIL"], reporteMensual: true },
     visualizacion: { tema: "bosque", portafolio: "TARJETAS" },
     operaciones: {
       tipoOrdenPorDefecto: "LIMIT",

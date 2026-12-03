@@ -3,7 +3,7 @@ import { CheckIcon } from "./Icons.jsx";
 
 /**
  * Casilla de verificación con estilo de tarjeta.
- * Usada para los canales de notificación (Correo, SMS, WhatsApp).
+ * Usada para los canales de notificación (hoy solo correo).
  *
  * @param {object}   props
  * @param {string}   props.label    Texto de la casilla.

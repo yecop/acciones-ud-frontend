@@ -6,13 +6,19 @@ export const TIPOS_ORDEN = {
   TAKE_PROFIT: "Take profit",
 };
 export const VISTAS_PORTAFOLIO = { TABLA: "Tabla", TARJETAS: "Tarjetas" };
-export const CANALES = { EMAIL: "Correo electrónico", SMS: "SMS", WHATSAPP: "WhatsApp" };
+// Solo hay proveedor de correo: SMS y WhatsApp no se ofrecen.
+export const CANALES = { EMAIL: "Correo electrónico" };
 
 /** Conserva los campos desconocidos: PUT reemplaza el documento completo. */
 export function completarPreferencias(p = {}) {
+  const notificaciones = { canales: [], reporteMensual: false, ...p.notificaciones };
+  // Canales antiguos (SMS, WhatsApp) se descartan; si no queda ninguno, se usa el correo.
+  const previos = Array.isArray(notificaciones.canales) ? notificaciones.canales : [];
+  const vigentes = previos.filter((c) => CANALES[c]);
+  notificaciones.canales = previos.length && !vigentes.length ? ["EMAIL"] : vigentes;
   return {
     ...p,
-    notificaciones: { canales: [], reporteMensual: false, ...p.notificaciones },
+    notificaciones,
     visualizacion: { tema: "esmeralda", portafolio: "TABLA", ...p.visualizacion },
     operaciones: {
       tipoOrdenPorDefecto: "MARKET",

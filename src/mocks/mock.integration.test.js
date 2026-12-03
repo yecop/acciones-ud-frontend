@@ -192,7 +192,7 @@ describe("mock · endpoints de la semana", () => {
     expect(actualizado).toMatchObject({ nombre: "Laura M.", celular: "3110000000" });
 
     const preferencias = {
-      notificaciones: { canales: ["EMAIL", "SMS"] },
+      notificaciones: { canales: ["EMAIL"] },
       visualizacion: { tema: "neon" },
       operaciones: { confirmarAntesDeEnviar: false },
     };
